@@ -3,20 +3,45 @@
     Recursos para resources/views/productos.blade.php
    ========================================== */
 
+const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+const csrfToken = csrfMeta ? csrfMeta.content : '';
+const scannerInput = document.getElementById('scanner-input');
+
+function hayModalAbierto() {
+    return Array.from(document.querySelectorAll('.modal-overlay')).some(function (modal) {
+        return !modal.classList.contains('hidden');
+    });
+}
+
+function enfocarScannerSiCorresponde() {
+    if (scannerInput && !hayModalAbierto()) {
+        scannerInput.focus();
+    }
+}
+
 // Las funciones usadas por onclick en línea deben ser globales (Vite usa módulos ESM).
 window.abrirModal = function (id) {
-    document.getElementById(id).classList.remove('hidden');
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.remove('hidden');
 };
 
 window.cerrarModal = function (id) {
-    document.getElementById(id).classList.add('hidden');
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.add('hidden');
+    enfocarScannerSiCorresponde();
 };
 
 window.editarProducto = function (id) {
     fetch('/productos/' + id + '/edit')
-        .then(function (res) { return res.json(); })
+        .then(function (res) {
+            if (!res.ok) throw new Error('Error al consultar el producto');
+            return res.json();
+        })
         .then(function (p) {
             const form = document.getElementById('form-producto-editar');
+            if (!form) return;
             form.action = '/productos/' + p.id;
 
             const set = function (nombre, valor) {
@@ -56,32 +81,49 @@ window.editarProducto = function (id) {
 
             window.abrirModal('modal-producto-editar');
         })
-        .catch(function () { alert('No se pudo cargar el producto.'); });
+        .catch(function () {
+            mostrarToast('No se pudo cargar el producto.', 'red');
+        });
+};
+
+window.editarProductoDesdeBoton = function (btn) {
+    const id = btn.getAttribute('data-id');
+    if (id) {
+        window.editarProducto(id);
+    }
 };
 
 window.eliminarProducto = function (id, nombre) {
-    document.getElementById('form-eliminar').action = '/productos/' + id;
-    document.getElementById('eliminar-nombre').textContent = nombre;
+    const form = document.getElementById('form-eliminar');
+    const nombreEl = document.getElementById('eliminar-nombre');
+    if (form) form.action = '/productos/' + id;
+    if (nombreEl) nombreEl.textContent = nombre;
     window.abrirModal('modal-eliminar');
 };
-
-const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-const csrfToken = csrfMeta ? csrfMeta.content : '';
-const scannerInput = document.getElementById('scanner-input');
 
 /* ============ Toast ============ */
 let toastTimer = null;
 
 function mostrarToast(texto, tono) {
     const toast = document.getElementById('toast-escaneo');
-    document.getElementById('toast-escaneo-texto').textContent = texto;
+    const textoEl = document.getElementById('toast-escaneo-texto');
+    if (!toast || !textoEl) return;
+
+    textoEl.textContent = texto;
     toast.className = 'toast-escaneo' + (tono ? ' toast-escaneo--' + tono : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 2500);
+    toastTimer = setTimeout(function () {
+        toast.classList.add('hidden');
+    }, 2500);
 }
 
 /* ============ Escaneo: código existente = +1 stock, desconocido = registrar ============ */
+let escaneando = false;
+
 async function procesarEscaneo(codigo) {
+    if (escaneando) return;
+    escaneando = true;
+
     try {
         const r = await fetch('/productos/escanear', {
             method: 'POST',
@@ -90,24 +132,39 @@ async function procesarEscaneo(codigo) {
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': csrfToken,
             },
-            body: JSON.stringify({ codigo }),
+            body: JSON.stringify({ codigo: codigo }),
         });
+
+        if (!r.ok) {
+            throw new Error('Respuesta no válida del servidor (' + r.status + ')');
+        }
+
         const d = await r.json();
 
         if (d.encontrado) {
             actualizarFilaStock(d.producto.id, d.producto.stock_actual);
             mostrarToast('+1 ' + d.producto.nombre + ' — stock: ' + d.producto.stock_actual, '');
+            // Refresca la tabla de historial de movimientos de stock sin perder el aviso
+            setTimeout(function () {
+                window.location.reload();
+            }, 1300);
             return;
         }
 
-        cerrarCamara();
+        await window.cerrarCamara();
         window.abrirModal('modal-producto-crear');
+
         const campo = document.getElementById('codigo_qr-crear');
-        campo.value = d.codigo;
-        campo.focus();
+        if (campo) {
+            campo.value = d.codigo || codigo;
+            campo.focus();
+        }
         mostrarToast('Código nuevo: completa el registro del producto', 'blue');
     } catch (e) {
         mostrarToast('Error al procesar el código', 'red');
+        enfocarScannerSiCorresponde();
+    } finally {
+        escaneando = false;
     }
 }
 
@@ -130,11 +187,20 @@ let camaraFacing = 'environment';
 let camaraPausada = false;
 
 window.abrirCamara = async function () {
-    document.getElementById('modal-camara').classList.remove('hidden');
+    const modalCamara = document.getElementById('modal-camara');
     const estado = document.getElementById('camara-estado');
+    if (modalCamara) modalCamara.classList.remove('hidden');
+
+    if (!camaraScanner && typeof Html5Qrcode !== 'undefined') {
+        camaraScanner = new Html5Qrcode('lector-camara');
+    }
 
     if (!camaraScanner) {
-        camaraScanner = new Html5Qrcode('lector-camara');
+        if (estado) {
+            estado.textContent = 'No se cargó el lector de cámara.';
+            estado.className = 'camera-status camera-status--error';
+        }
+        return;
     }
 
     try {
@@ -144,11 +210,15 @@ window.abrirCamara = async function () {
             function (texto) { alDetectarCamara(texto); },
             function () {}
         );
-        estado.textContent = 'Apunta al código del producto.';
-        estado.className = 'camera-status';
+        if (estado) {
+            estado.textContent = 'Apunta al código del producto.';
+            estado.className = 'camera-status';
+        }
     } catch (e) {
-        estado.textContent = 'No se pudo acceder a la cámara. ' + e;
-        estado.className = 'camera-status camera-status--error';
+        if (estado) {
+            estado.textContent = 'No se pudo acceder a la cámara. ' + e;
+            estado.className = 'camera-status camera-status--error';
+        }
     }
 };
 
@@ -157,34 +227,53 @@ async function alDetectarCamara(texto) {
     camaraPausada = true;
 
     const estado = document.getElementById('camara-estado');
-    estado.textContent = 'Código detectado: ' + texto;
-    estado.className = 'camera-status camera-status--active';
+    if (estado) {
+        estado.textContent = 'Código detectado: ' + texto;
+        estado.className = 'camera-status camera-status--active';
+    }
 
-    try { camaraScanner.pause(true); } catch (e) {}
+    try {
+        if (camaraScanner) camaraScanner.pause(true);
+    } catch (e) {}
 
     await procesarEscaneo(texto);
 
     setTimeout(async function () {
-        try { await camaraScanner.resume(); } catch (e) {}
-        estado.textContent = 'Apunta al siguiente código.';
-        estado.className = 'camera-status';
+        if (!hayModalAbierto()) {
+            try {
+                if (camaraScanner) await camaraScanner.resume();
+            } catch (e) {}
+            if (estado) {
+                estado.textContent = 'Apunta al siguiente código.';
+                estado.className = 'camera-status';
+            }
+        }
         camaraPausada = false;
     }, 1500);
 }
 
 window.cerrarCamara = async function () {
-    document.getElementById('modal-camara').classList.add('hidden');
+    const modalCamara = document.getElementById('modal-camara');
+    if (modalCamara) modalCamara.classList.add('hidden');
+
     if (camaraScanner) {
-        try { await camaraScanner.stop(); camaraScanner.clear(); } catch (e) {}
+        try {
+            await camaraScanner.stop();
+            camaraScanner.clear();
+        } catch (e) {}
         camaraScanner = null;
     }
     camaraPausada = false;
+    enfocarScannerSiCorresponde();
 };
 
 window.voltearCamara = async function () {
     camaraFacing = camaraFacing === 'environment' ? 'user' : 'environment';
     if (camaraScanner) {
-        try { await camaraScanner.stop(); camaraScanner.clear(); } catch (e) {}
+        try {
+            await camaraScanner.stop();
+            camaraScanner.clear();
+        } catch (e) {}
         camaraScanner = null;
     }
     await window.abrirCamara();
@@ -195,7 +284,8 @@ function actualizarFilaStock(id, stockNuevo) {
     const fila = document.querySelector('tr[data-stock-id="' + id + '"]');
     if (!fila) return;
 
-    fila.querySelector('[data-stock-valor]').textContent = stockNuevo;
+    const valorEl = fila.querySelector('[data-stock-valor]');
+    if (valorEl) valorEl.textContent = stockNuevo;
 
     const minimo = parseInt(fila.getAttribute('data-stock-minimo'), 10) || 0;
     const badge = fila.querySelector('[data-stock-estado]');
@@ -214,9 +304,13 @@ function actualizarFilaStock(id, stockNuevo) {
 }
 
 function filtrarStock() {
-    const q = document.getElementById('buscar-stock').value.toLowerCase();
+    const buscador = document.getElementById('buscar-stock');
+    if (!buscador) return;
+
+    const q = buscador.value.toLowerCase().trim();
     document.querySelectorAll('tr[data-stock-id]').forEach(function (tr) {
-        tr.style.display = tr.getAttribute('data-buscar').includes(q) ? '' : 'none';
+        const texto = tr.getAttribute('data-buscar') || '';
+        tr.style.display = texto.includes(q) ? '' : 'none';
     });
 }
 
@@ -230,7 +324,7 @@ window.abrirAjusteStock = function (id, nombre, stockActual) {
     document.getElementById('ajuste-tipo').value = 'entrada';
 
     const error = document.getElementById('ajuste-error');
-    error.classList.add('hidden');
+    if (error) error.classList.add('hidden');
 
     window.abrirModal('modal-ajustar-stock');
 };
@@ -240,7 +334,7 @@ window.guardarAjusteStock = async function (event) {
 
     const id = document.getElementById('ajuste-producto-id').value;
     const errorBox = document.getElementById('ajuste-error');
-    const errorTexto = errorBox.querySelector('span');
+    const errorTexto = errorBox ? errorBox.querySelector('span') : null;
     const btn = document.getElementById('ajuste-btn-guardar');
 
     const payload = {
@@ -249,8 +343,8 @@ window.guardarAjusteStock = async function (event) {
         motivo: document.getElementById('ajuste-motivo').value.trim(),
     };
 
-    errorBox.classList.add('hidden');
-    btn.disabled = true;
+    if (errorBox) errorBox.classList.add('hidden');
+    if (btn) btn.disabled = true;
 
     try {
         const res = await fetch('/productos/' + id + '/stock', {
@@ -268,8 +362,8 @@ window.guardarAjusteStock = async function (event) {
             const mensaje = (data && data.mensaje)
                 || (data && data.errors ? Object.values(data.errors).flat().join(' ') : null)
                 || 'No se pudo registrar el movimiento.';
-            errorTexto.textContent = mensaje;
-            errorBox.classList.remove('hidden');
+            if (errorTexto) errorTexto.textContent = mensaje;
+            if (errorBox) errorBox.classList.remove('hidden');
             return false;
         }
 
@@ -277,27 +371,36 @@ window.guardarAjusteStock = async function (event) {
         mostrarToast(data.mensaje + ' Stock actual: ' + data.producto.stock_actual + '.', 'blue');
         window.cerrarModal('modal-ajustar-stock');
 
-        // Recargar para refrescar el historial de movimientos
         setTimeout(function () { window.location.reload(); }, 1600);
-
         return false;
     } catch (e) {
-        errorTexto.textContent = 'Error de conexión. Intenta nuevamente.';
-        errorBox.classList.remove('hidden');
+        if (errorTexto) errorTexto.textContent = 'Error de conexión. Intenta nuevamente.';
+        if (errorBox) errorBox.classList.remove('hidden');
         return false;
     } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
     }
 };
 
+window.abrirAjusteStockDesdeBoton = function (btn) {
+    const id = btn.getAttribute('data-id');
+    const nombre = btn.getAttribute('data-nombre') || '';
+    const stockActual = parseInt(btn.getAttribute('data-stock'), 10) || 0;
+    window.abrirAjusteStock(id, nombre, stockActual);
+};
+
+window.eliminarProductoDesdeBoton = function (btn) {
+    const id = btn.getAttribute('data-id');
+    const nombre = btn.getAttribute('data-nombre') || '';
+    window.eliminarProducto(id, nombre);
+};
+
 document.addEventListener('DOMContentLoaded', function () {
-    // Búsqueda en vivo en la tabla de stock
     const buscador = document.getElementById('buscar-stock');
     if (buscador) {
         buscador.addEventListener('input', filtrarStock);
     }
 
-    // Escape: primero detener la cámara si está abierta, luego cerrar modales
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return;
 
@@ -308,16 +411,17 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.modal-overlay').forEach(function (modal) {
             modal.classList.add('hidden');
         });
+        enfocarScannerSiCorresponde();
     });
 
-    // Reabrir el formulario si Laravel devolvió errores de validación
     const errores = document.getElementById('errores-validacion');
     if (errores && errores.value) {
-        // Reabre el mismo modal del que vino el envío (crear o editar)
         if (typeof window.reabrirModalConErrores === 'function') {
             window.reabrirModalConErrores(errores.value);
         } else {
             window.abrirModal(errores.value);
         }
+    } else {
+        enfocarScannerSiCorresponde();
     }
 });

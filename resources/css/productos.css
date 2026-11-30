@@ -113,9 +113,9 @@
 }
 
 /* ============ TABLA DE STOCK ============ */
-tr.row-flash,
-.data-table tbody tr.row-flash {
+.data-table tbody tr.row-flash td {
     background-color: #ecfdf5 !important;
+    transition: background-color 0.25s ease;
 }
 
 /* ============ MODAL CÁMARA ============ */
@@ -168,6 +168,10 @@ tr.row-flash,
 .toast-escaneo p {
     font-size: 14px;
     font-weight: 600;
+}
+
+.toast-escaneo.hidden {
+    display: none;
 }
 
 /* ============ MOVIMIENTOS DE STOCK ============ */
@@ -248,6 +252,6 @@ tr.row-flash,
     .toast-escaneo {
         left: 16px;
         right: 16px;
-        max-width: none; /* en pantallas angostas el toast ocupa todo el ancho sin cortarse */
+        max-width: none;
     }
 }

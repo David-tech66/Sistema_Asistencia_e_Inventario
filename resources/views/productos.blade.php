@@ -11,7 +11,7 @@
     <div class="section-header">
         <div>
             <h2 class="section-title">Productos</h2>
-            <p class="section-subtitle">Escanea el código QR o código de barras para registrar un nuevo producto.</p>
+            <p class="section-subtitle">Gestiona el catálogo, el stock y los movimientos mediante código QR o código de barras.</p>
         </div>
         <button type="button" class="btn btn-primary" onclick="abrirModal('modal-producto-crear')">
             <i class="fa-solid fa-plus"></i> Nuevo producto
@@ -62,7 +62,7 @@
                 <i class="fa-solid fa-camera"></i> Usar cámara
             </button>
         </div>
-        <p class="scanner-hint"><i class="fa-solid fa-circle-info"></i> Si el código existe se suma +1 al stock; si es nuevo, se abre el formulario de registro.</p>
+        <p class="scanner-hint"><i class="fa-solid fa-circle-info"></i> Si el código ya existe, registra una entrada de +1 al stock; si es nuevo, abre el modal para crearlo.</p>
     </div>
 
     <!-- TABLA STOCK -->
@@ -122,15 +122,23 @@
                             <td class="cell-actions">
                                 <div class="actions-group">
                                     <button type="button" class="btn-stock" title="Ajustar stock (entrada/salida)"
-                                            onclick="abrirAjusteStock({{ $producto->id }}, '{{ addslashes($producto->nombre) }}', {{ $producto->stock_actual }})">
+                                            data-id="{{ $producto->id }}"
+                                            data-nombre="{{ $producto->nombre }}"
+                                            data-stock="{{ $producto->stock_actual }}"
+                                            onclick="abrirAjusteStockDesdeBoton(this)">
                                         <i class="fa-solid fa-arrow-right-arrow-left"></i> Stock
                                     </button>
+
                                     <button type="button" class="btn-edit" title="Editar producto"
-                                            onclick="editarProducto({{ $producto->id }})">
+                                            data-id="{{ $producto->id }}"
+                                            onclick="editarProductoDesdeBoton(this)">
                                         <i class="fa-solid fa-pen"></i> Editar
                                     </button>
+
                                     <button type="button" class="btn-delete" title="Eliminar producto"
-                                            onclick="eliminarProducto({{ $producto->id }}, '{{ addslashes($producto->nombre) }}')">
+                                            data-id="{{ $producto->id }}"
+                                            data-nombre="{{ $producto->nombre }}"
+                                            onclick="eliminarProductoDesdeBoton(this)">
                                         <i class="fa-solid fa-trash"></i> Eliminar
                                     </button>
                                 </div>
@@ -151,6 +159,7 @@
                     @endforelse
                 </tbody>
             </table>
+            <p id="sin-resultados" class="empty-filter hidden">No se encontraron productos con esa búsqueda.</p>
         </div>
     </div>
 
