@@ -98,9 +98,15 @@
                             data-buscar="{{ e(strtolower($producto->nombre . ' ' . $producto->codigo_qr . ' ' . ($producto->categoria?->nombre_categoria ?? '') . ' ' . ($producto->marca?->nombre ?? ''))) }}">
                             <td>
                                 <div class="cell-entity">
-                                    <div class="entity-icon">
-                                        <i class="fa-solid fa-box"></i>
-                                    </div>
+                                    @if ($producto->imagen)
+                                        <img src="{{ asset('storage/' . $producto->imagen) }}"
+                                             alt="{{ $producto->nombre }}"
+                                             class="entity-thumb">
+                                    @else
+                                        <div class="entity-icon">
+                                            <i class="fa-solid fa-box"></i>
+                                        </div>
+                                    @endif
                                     <span class="entity-name">{{ $producto->nombre }}</span>
                                 </div>
                             </td>
