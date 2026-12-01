@@ -184,10 +184,6 @@ class ProductoController extends Controller
 
     public function destroy(Producto $producto): RedirectResponse
     {
-        if ($producto->imagen && Storage::disk('public')->exists($producto->imagen)) {
-            Storage::disk('public')->delete($producto->imagen);
-        }
-
         $producto->delete();
 
         return redirect()->back()->with('exito', 'Producto eliminado correctamente.');
@@ -196,7 +192,14 @@ class ProductoController extends Controller
     private function validar(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'codigo_qr' => ['required', 'string', 'max:255', Rule::unique('productos', 'codigo_qr')->ignore($id)],
+            'codigo_qr' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('productos', 'codigo_qr')
+                    ->whereNull('deleted_at')
+                    ->ignore($id),
+            ],
             'nombre' => ['required', 'string', 'max:200'],
             'categoria_id' => ['required', 'exists:categorias,id'],
             'marca_id' => ['required', 'exists:marcas,id'],

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'categoria_id', 'marca_id', 'proveedor_id',
@@ -12,9 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'meses_garantia', 'stock_actual', 'stock_minimo',
     'precio_compra', 'precio_venta'
 ])]
-
 class Producto extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'productos';
 
     public function categoria(): BelongsTo

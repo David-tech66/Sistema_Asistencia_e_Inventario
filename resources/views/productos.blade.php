@@ -322,8 +322,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="form-group">
                             <label for="ajuste-cantidad" class="form-label">Cantidad</label>
-                            <input type="number" name="cantidad" id="ajuste-cantidad" class="form-input"
-                                   min="1" max="100000" value="1" required>
+                            <input type="number" name="cantidad" id="ajuste-cantidad" class="form-input" min="1" max="100000" value="1" required>
                         </div>
                         <div class="form-group">
                             <label for="ajuste-stock-actual" class="form-label">Stock actual</label>
@@ -332,8 +331,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Motivo *</label>
-                        <input type="text" name="motivo" id="ajuste-motivo" class="form-input"
-                               maxlength="255" placeholder="Ej: Merma por daño en almacén" required>
+                        <input type="text" name="motivo" id="ajuste-motivo" class="form-input" maxlength="255" placeholder="Ej: Merma por daño en almacén" required>
                     </div>
                     <div id="ajuste-error" class="alert alert-danger hidden">
                         <i class="fa-solid fa-circle-exclamation"></i> <span></span>
