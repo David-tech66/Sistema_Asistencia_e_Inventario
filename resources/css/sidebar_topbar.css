@@ -30,13 +30,16 @@ body {
     width: 6px;
     height: 6px;
 }
+
 ::-webkit-scrollbar-track {
     background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 10px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
@@ -54,7 +57,7 @@ body {
     border-right: 1px solid #e5e7eb;
     z-index: 20;
     flex-shrink: 0;
-    overflow: hidden; /* El contenedor principal ya no tiene scroll global */
+    overflow: hidden;
 }
 
 /* --- Bloque Superior Fijo --- */
@@ -86,71 +89,16 @@ body {
     display: block;
 }
 
-.sidebar-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.brand-bricks {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.brick-row {
-    display: flex;
-    gap: 2px;
-}
-
-.brick {
-    width: 12px;
-    height: 9px;
-    border-radius: 1px;
-}
-
-.brick-blue {
-    background-color: #2563eb;
-}
-.brick-red {
-    background-color: #dc2626;
-}
-.brick-dark {
-    background-color: #111827;
-}
-
-.brand-text {
-    display: flex;
-    flex-direction: column;
-}
-
-.brand-title {
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: -0.025em;
-    color: #111827;
-    line-height: 1;
-}
-
-.brand-subtitle {
-    font-size: 9px;
-    color: #6b7280;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    margin-top: 3px;
-}
-
 /* --- Navegación Central Con Scroll --- */
 .sidebar-nav {
     flex: 1;
-    overflow-y: auto; /* Solo este contenedor scrolea */
+    overflow-y: auto;
     padding: 8px 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-/* Divisores internos */
 .sidebar-divider {
     border: none;
     border-top: 1px solid #e5e7eb;
@@ -167,7 +115,8 @@ body {
 }
 
 /* Ítems del menú */
-.sidebar-item {
+.sidebar-item,
+.submenu-item {
     display: flex;
     align-items: center;
     padding: 10px 16px;
@@ -177,8 +126,11 @@ body {
     border-radius: 8px;
     text-decoration: none;
     transition: all 0.2s ease;
-    width: 100%;
     box-sizing: border-box;
+}
+
+.sidebar-item {
+    width: 100%;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -189,12 +141,12 @@ body {
     align-items: center;
 }
 
-/* --- Separación y Ajuste de los Iconos de Lucide --- */
-.sidebar-icon {
+.sidebar-icon,
+.submenu-icon {
     width: 20px;
     height: 20px;
-    margin-right: 16px; /* Aumentado a 16px para separar el icono de la palabra */
-    color: #0b2f5b; /* Azul marino uniforme tipo Figma */
+    margin-right: 16px;
+    color: #0b2f5b;
     flex-shrink: 0;
     display: inline-block;
     vertical-align: middle;
@@ -214,7 +166,6 @@ body {
     transform: rotate(180deg);
 }
 
-/* Hover y Activo para ítems principales */
 .sidebar-item:hover {
     background-color: #f9fafb;
     color: #2563eb;
@@ -244,40 +195,14 @@ body {
 }
 
 .sidebar-submenu.open {
-    max-height: 350px; /* Un valor superior al alto total que ocupan tus ítems */
+    max-height: 350px;
     opacity: 1;
     margin-top: 4px;
 }
 
-.submenu-item {
-    display: flex;
-    align-items: center;
-    padding: 10px 16px;
-    font-size: 15px;
-    font-weight: 600;
-    color: #0b2f5b;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: all 0.2s ease;
-}
-
-.submenu-icon {
-    width: 20px;
-    height: 20px;
-    margin-right: 16px; /* Separación en submenús */
-    color: #0b2f5b;
-    flex-shrink: 0;
-    display: inline-block;
-    vertical-align: middle;
-}
-
-.submenu-item:hover {
-    color: #2563eb;
-}
-
+.submenu-item:hover,
 .submenu-item.active {
     color: #2563eb;
-    font-weight: 600;
 }
 
 /* --- Bloque Inferior Fijo --- */
@@ -289,10 +214,6 @@ body {
     display: flex;
     flex-direction: column;
     gap: 4px;
-}
-
-.sidebar-footer .sidebar-icon {
-    color: #0b2f5b;
 }
 
 .logout-form {
@@ -343,7 +264,6 @@ body {
     gap: 16px;
 }
 
-/* Oculto por defecto en escritorio; se activa solo en móviles por media query */
 .topbar-menu-btn {
     display: none;
     background: transparent;
@@ -357,66 +277,26 @@ body {
     color: #2563eb;
 }
 
-.topbar-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #0B2F5B; /* Azul marino profundo igual a Figma */
-    letter-spacing: -0.02em;
-    margin: 0;
-}
-
 .topbar-right {
     display: flex;
     align-items: center;
     gap: 20px;
 }
 
-/* Icono de Campana */
-.topbar-notification-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
 .topbar-icon {
     width: 22px;
     height: 22px;
-    color: #64748b; /* Tono gris tenue de Figma */
+    color: #64748b;
     transition: color 0.2s ease;
 }
 
-.topbar-notification-btn:hover .topbar-icon {
-    color: #0f2942;
-}
-
-.notification-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background-color: #ef4444;
-    color: #ffffff;
-    font-size: 9px;
-    font-weight: 700;
-    height: 16px;
-    width: 16px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Divisor vertical fino */
 .topbar-divider {
     height: 28px;
     width: 1px;
     background-color: #e2e8f0;
 }
 
-/* Reloj en vivo del topbar (fecha + hora:min:seg) */
+/* Reloj en vivo del topbar (fecha + hora en formato 12h AM/PM) */
 .topbar-clock {
     display: flex;
     align-items: center;
@@ -426,21 +306,24 @@ body {
 }
 
 .topbar-clock-icon {
-    font-size: 15px;
-    color: #64748b; /* Tono gris tenue igual al resto de iconos */
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+    flex-shrink: 0;
 }
 
 .topbar-clock-info {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    text-align: right;
 }
 
 .topbar-clock-time {
     font-size: 14px;
     font-weight: 600;
-    color: #0B2F5B; /* Azul marino profundo igual al título */
-    font-variant-numeric: tabular-nums; /* Los dígitos no bailan al actualizar */
+    color: #0b2f5b;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
 }
 
@@ -458,7 +341,7 @@ body {
 }
 
 .user-info {
-    text-align: right; /* Alineado a la derecha hacia la foto */
+    text-align: right;
 }
 
 .user-avatar {
@@ -468,7 +351,6 @@ body {
     object-fit: cover;
 }
 
-/* Avatar local con iniciales (sin depender de servicios externos) */
 .user-avatar--local {
     display: inline-flex;
     align-items: center;
@@ -489,14 +371,14 @@ body {
 .user-name {
     font-size: 15px;
     font-weight: 600;
-    color: #3A3C40;
+    color: #3a3c40;
     margin: 0;
     line-height: 1.2;
 }
 
 .user-role {
     font-size: 12px;
-    color: #82868C;
+    color: #82868c;
     margin: 2px 0 0 0;
 }
 
@@ -511,8 +393,6 @@ body {
 /* ==========================================
     ESTILOS RESPONSIVE (MÓVILES Y TABLETS)
    ========================================== */
-
-/* Fondo oscuro de soporte para móviles */
 .sidebar-backdrop {
     display: none;
     position: fixed;
@@ -524,7 +404,6 @@ body {
 }
 
 @media (max-width: 1024px) {
-    /* El sidebar se oculta fuera de la pantalla por la izquierda */
     .sidebar {
         position: fixed;
         top: 0;
@@ -535,18 +414,23 @@ body {
         z-index: 20;
     }
 
-    /* Cuando se activa, se desliza hacia la pantalla */
     .sidebar.mobile-open {
         transform: translateX(260px);
     }
 
-    /* Se muestra el fondo oscuro */
     .sidebar-backdrop.active {
         display: block;
     }
+
+    .topbar {
+        padding: 0 16px;
+    }
+
+    .topbar-menu-btn {
+        display: flex;
+    }
 }
 
-/* Adaptabilidad para las grillas del Dashboard en pantallas medianas y pequeñas */
 @media (max-width: 768px) {
     .kpi-grid,
     .charts-grid,
@@ -563,40 +447,16 @@ body {
     }
 }
 
-/* --- Adaptación Móvil --- */
-@media (max-width: 1024px) {
-    .topbar {
-        padding: 0 16px;
-    }
-    .topbar-menu-btn {
-        display: flex; /* Se muestra el botón hamburguesa solo en pantallas pequeñas */
-    }
-}
-
-/* --- Pantallas muy pequeñas (360-480px) --- */
 @media (max-width: 480px) {
-    .user-info {
-        display: none; /* Solo queda el avatar; el nombre/rol no caben en el topbar */
-    }
-
-    .topbar-clock-date {
-        display: none;
-    }
-
-    .topbar-clock-icon {
+    .user-info,
+    .topbar-clock-date,
+    .topbar-clock-icon,
+    .topbar-divider {
         display: none;
     }
 
     .user-profile {
         gap: 8px;
-    }
-
-    .topbar-title {
-        font-size: 16px;
-    }
-
-    .topbar-divider {
-        display: none;
     }
 
     .main-content {
@@ -605,10 +465,8 @@ body {
 }
 
 /* ==========================================
-    TEMA (CLARO / OSCURO) — igual que el login
+    TEMA (CLARO / OSCURO)
    ========================================== */
-
-/* --- Botón Luma/Sol del topbar --- */
 .topbar-theme-btn {
     background: transparent;
     border: none;
@@ -623,11 +481,10 @@ body {
 }
 
 .topbar-theme-btn:hover {
-    background-color: #e2e8f0; /* slate-200 */
+    background-color: #e2e8f0;
     color: #0f2942;
 }
 
-/* Luna visible en claro, sol visible en oscuro (mismo patrón que el login) */
 .theme-icon-sun {
     display: none;
 }
@@ -641,15 +498,14 @@ body {
 }
 
 .dark .topbar-theme-btn {
-    color: #94a3b8; /* slate-400 */
+    color: #94a3b8;
 }
 
 .dark .topbar-theme-btn:hover {
-    background-color: #1e293b; /* slate-800 */
+    background-color: #1e293b;
     color: #e2e8f0;
 }
 
-/* --- Logo dual del sidebar (claro / oscuro) --- */
 .sidebar-logo-light {
     display: block;
 }
@@ -666,7 +522,6 @@ body {
     display: block;
 }
 
-/* --- Auto-completado de campos en oscuro (evita el fondo blanco de Safari/Chrome) --- */
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
 .dark input:-webkit-autofill:focus {
@@ -675,18 +530,12 @@ body {
 }
 
 /* ==========================================
-    MODO OSCURO — Shell (fondo, sidebar, topbar)
-   Paleta idéntica al login:
-   fondo #000a1a · superficie #0f172a · bordes #1e293b/#334155
-   texto #e2e8f0 · texto tenue #94a3b8
+    MODO OSCURO — Shell
    ========================================== */
-.dark body {
-    background-color: #000a1a;
-    color: #e2e8f0;
-}
-
+.dark body,
 .dark .main-content {
     background-color: #000a1a;
+    color: #e2e8f0;
 }
 
 .dark ::-webkit-scrollbar-thumb {
@@ -697,24 +546,12 @@ body {
     background: #475569;
 }
 
-/* Sidebar */
 .dark .sidebar,
 .dark .sidebar-fixed-top,
-.dark .sidebar-footer {
+.dark .sidebar-footer,
+.dark .topbar {
     background-color: #0f172a;
-}
-
-.dark .sidebar,
-.dark .sidebar-fixed-top {
     border-color: #1e293b;
-}
-
-.dark .sidebar-header {
-    border-bottom-color: #1e293b;
-}
-
-.dark .sidebar-footer {
-    border-top-color: #1e293b;
 }
 
 .dark .sidebar-divider {
@@ -727,7 +564,7 @@ body {
 
 .dark .sidebar-item,
 .dark .submenu-item {
-    color: #cbd5e1; /* slate-300 */
+    color: #cbd5e1;
 }
 
 .dark .sidebar-icon,
@@ -742,7 +579,7 @@ body {
 }
 
 .dark .sidebar-item.active {
-    background-color: #1e3a8a; /* azul profundo */
+    background-color: #1e3a8a;
     color: #ffffff;
 }
 
@@ -761,17 +598,10 @@ body {
     color: #f87171;
 }
 
-/* Topbar */
-.dark .topbar {
-    background-color: #0f172a;
-    border-bottom-color: #1e293b;
-}
-
-.dark .topbar-title {
-    color: #e2e8f0;
-}
-
-.dark .topbar-menu-btn {
+.dark .topbar-menu-btn,
+.dark .topbar-clock-date,
+.dark .topbar-clock-icon,
+.dark .user-role {
     color: #94a3b8;
 }
 
@@ -779,29 +609,14 @@ body {
     background-color: #1e293b;
 }
 
-.dark .topbar-clock-time {
-    color: #e2e8f0;
-}
-
-.dark .topbar-clock-date,
-.dark .topbar-clock-icon {
-    color: #94a3b8;
-}
-
+.dark .topbar-clock-time,
 .dark .user-name {
     color: #e2e8f0;
 }
 
-.dark .user-role {
-    color: #94a3b8;
-}
-
 /* ==========================================
     MODO OSCURO — Componentes compartidos
-   (tarjetas, tablas, formularios, modales, botones)
    ========================================== */
-
-/* Tarjetas */
 .dark .kpi-card,
 .dark .chart-card,
 .dark .table-card,
@@ -826,7 +641,6 @@ body {
     color: #e2e8f0;
 }
 
-/* Textos de encabezados compartidos */
 .dark .section-title,
 .dark .chart-title,
 .dark .kpi-value,
@@ -851,7 +665,6 @@ body {
     color: #cbd5e1;
 }
 
-/* Tablas de datos */
 .dark .data-table thead th,
 .dark .alerts-table th {
     background-color: #1e293b;
@@ -872,12 +685,10 @@ body {
     color: #cbd5e1;
 }
 
-/* Elementos en fila con fondo claro (dashboard, listas) */
 .dark .qr-item {
     background-color: #1e293b;
 }
 
-/* Badges e iconos con tintes claros → equivalentes oscuros */
 .dark .qr-badge--blue,
 .dark .kpi-icon--blue,
 .dark .badge-tipo--boleta,
@@ -899,11 +710,7 @@ body {
     color: #34d399;
 }
 
-.dark .qr-badge--red {
-    background-color: #450a0a;
-    color: #f87171;
-}
-
+.dark .qr-badge--red,
 .dark .kpi-icon--red,
 .dark .badge-tipo--factura {
     background-color: #450a0a;
@@ -915,7 +722,6 @@ body {
     color: #c084fc;
 }
 
-/* Formularios */
 .dark .form-label,
 .dark .filter-label,
 .dark .voucher-label {
@@ -927,7 +733,9 @@ body {
 .dark .filter-input,
 .dark .filter-select,
 .dark .scanner-input,
-.dark .voucher-select {
+.dark .voucher-select,
+.dark .search-input,
+.dark .search-input:focus {
     background-color: #0f172a;
     border-color: #334155;
     color: #e2e8f0;
@@ -954,7 +762,6 @@ body {
     color: #64748b;
 }
 
-/* Botones secundarios */
 .dark .btn-outline {
     background-color: #1e293b;
     color: #cbd5e1;
@@ -978,17 +785,12 @@ body {
     color: #e2e8f0;
 }
 
-/* Pegado al fondo del diálogo en oscuro */
-.dark .modal-footer {
-    background-color: #0f172a;
-}
-
-/* Encabezado de modal y pie */
 .dark .modal-header {
     border-bottom-color: #1e293b;
 }
 
 .dark .modal-footer {
+    background-color: #0f172a;
     border-top-color: #1e293b;
 }
 
@@ -1000,7 +802,6 @@ body {
     background-color: rgba(0, 0, 0, 0.7);
 }
 
-/* Modo entrada/salida (asistencias) */
 .dark .modo-switch {
     background-color: #1e293b;
     border-color: #334155;
@@ -1015,11 +816,11 @@ body {
 }
 
 .dark .modo-option:has(input:checked) {
-    background-color: #0f172a;
-    color: #60a5fa;
+    background-color: #334155;
+    color: #93c5fd;
 }
 
-/* Formulario de producto (utilidades Tailwind: bg-gray-50/border-gray-200) */
+/* Formularios de producto en oscuro */
 .dark #form-producto-crear input,
 .dark #form-producto-crear select,
 .dark #form-producto-crear textarea,
@@ -1041,14 +842,12 @@ body {
     color: #64748b;
 }
 
-/* Botón "Cancelar" (gris Tailwind) dentro del modal de producto */
 .dark #form-producto-crear button[type="button"],
 .dark #form-producto-editar button[type="button"] {
     background-color: #1e293b;
     color: #cbd5e1;
 }
 
-/* Utilidades Tailwind sueltas: zona de imagen, icono y auxiliares */
 .dark #form-producto-crear .img-drop,
 .dark #form-producto-editar .img-drop {
     background-color: #1e293b;
@@ -1064,7 +863,6 @@ body {
     color: #94a3b8;
 }
 
-/* Avisos (éxito/error) con tinte claro → fondo oscuro con borde */
 .dark .alert-success {
     background-color: #052e2b;
     border-color: #065f46;
@@ -1085,18 +883,15 @@ body {
 
 /* ==========================================
     VARIABLES DE COLOR ADAPTATIVAS
-    Las vistas y el POS usan estilos en línea (style="color: #111827"),
-    que ninguna hoja de estilos puede sobreescribir. Esos valores se
-    sustituyen por estas variables, que cambian con el tema.
-    ========================================== */
+   ========================================== */
 :root {
-    --ink-strong: #111827; /* títulos y valores fuertes */
+    --ink-strong: #111827;
     --ink-title: #1f2937;
     --ink-body: #374151;
     --ink-muted: #4b5563;
     --ink-dim: #6b7280;
     --ink-faint: #9ca3af;
-    --icon-soft: #e5e7eb; /* iconos muy claros */
+    --icon-soft: #e5e7eb;
     --surf-white: #ffffff;
     --surf-soft: #f9fafb;
     --surf-soft2: #f3f4f6;
@@ -1123,12 +918,7 @@ html.dark {
 
 /* ==========================================
     MODO OSCURO — MÓDULOS
-    Corrige lo que las hojas de página (resources/css/*.css) pinta en
-    claro. Esas hojas se cargan DESPUÉS de este archivo, así que aquí se
-    usan selectores con igual o mayor especificidad que los suyos.
-    ========================================== */
-
-/* ---------- Superficies y tarjetas ---------- */
+   ========================================== */
 .dark .admin-content,
 .dark .register-card,
 .dark .scanner-card,
@@ -1137,6 +927,10 @@ html.dark {
     background-color: #0f172a;
     border-color: #1e293b;
     box-shadow: none;
+}
+
+.dark .sidebar-header {
+    border-bottom-color: #1e293b;
 }
 
 .dark .product-media {
@@ -1149,8 +943,9 @@ html.dark {
 
 .dark .product-footer,
 .dark .kpi-footer,
-.dark .table-footer {
-    border-top-color: #1e293b;
+.dark .table-footer,
+.dark .table-toolbar {
+    border-color: #1e293b;
 }
 
 .dark .config-note {
@@ -1159,14 +954,10 @@ html.dark {
     color: #94a3b8;
 }
 
-.dark .detail-content {
-    background-color: #0f172a;
-    border-bottom-color: #1e293b;
-}
-
+.dark .detail-content,
 .dark .detail-table-wrap {
     background-color: #0f172a;
-    border-color: #334155;
+    border-color: #1e293b;
 }
 
 .dark .detail-table th {
@@ -1192,11 +983,6 @@ html.dark {
     color: #94a3b8;
 }
 
-.dark .table-toolbar {
-    border-bottom-color: #1e293b;
-}
-
-/* ---------- Títulos y textos de módulo ---------- */
 .dark .register-title,
 .dark .scanner-title,
 .dark .config-title,
@@ -1233,15 +1019,11 @@ html.dark {
     color: #94a3b8;
 }
 
-.dark .product-code {
-    color: #64748b;
-}
-
+.dark .product-code,
 .dark .modal-close {
     color: #94a3b8;
 }
 
-/* El título de alertas es rojo a propósito: se aclara para oscuro */
 .dark .alerts-title {
     color: #f87171;
 }
@@ -1256,7 +1038,6 @@ html.dark {
     color: #93c5fd;
 }
 
-/* ---------- Estados vacíos ---------- */
 .dark .empty-state .empty-icon {
     background-color: #1e293b;
     color: #475569;
@@ -1275,7 +1056,6 @@ html.dark {
     color: #94a3b8;
 }
 
-/* ---------- Iconos con fondo claro ---------- */
 .dark .entity-icon,
 .dark .register-icon,
 .dark .config-icon,
@@ -1284,27 +1064,18 @@ html.dark {
 .dark .avatar-circle,
 .dark .chart-badge,
 .dark .badge-rol--empleado,
-.dark .badge-tipo--boleta {
+.dark .badge-tipo--boleta,
+.dark .scanner-head .entity-icon,
+.dark .modal-icon--blue {
     background-color: #172554;
     color: #60a5fa;
 }
 
-/* Chips neutros (códigos, comprobantes, documentos) */
 .dark .cell-code,
 .dark .badge-comprobante,
 .dark .badge-doc {
     background-color: #1e293b;
     color: #cbd5e1;
-}
-
-.dark .scanner-head .entity-icon {
-    background-color: #172554;
-    color: #60a5fa;
-}
-
-.dark .modal-icon--blue {
-    background-color: #172554;
-    color: #60a5fa;
 }
 
 .dark .modal-icon--amber {
@@ -1318,7 +1089,6 @@ html.dark {
     color: #c084fc;
 }
 
-/* ---------- Badges: éxito / peligro / aviso ---------- */
 .dark .asistencia-badge--presente,
 .dark .asistencia-badge--anticipada,
 .dark .badge-estado--activo,
@@ -1370,17 +1140,22 @@ html.dark {
     color: #fca5a5;
 }
 
-/* ---------- Botones ---------- */
-.dark .btn-icon {
+.dark .btn-icon,
+.dark .btn-secondary,
+.dark .btn-cancelar-venta {
     background-color: #1e293b;
     color: #cbd5e1;
 }
 
-.dark .btn-icon:hover {
+.dark .btn-icon:hover,
+.dark .btn-secondary:hover,
+.dark .btn-cancelar-venta:hover {
     background-color: #334155;
+    color: #e2e8f0;
 }
 
-.dark .btn-icon--edit {
+.dark .btn-icon--edit,
+.dark .btn-edit {
     background-color: #172554;
     color: #60a5fa;
 }
@@ -1389,29 +1164,20 @@ html.dark {
     background-color: #1e40af;
 }
 
-.dark .btn-icon--delete {
+.dark .btn-edit:hover {
+    background-color: #1e40af;
+    color: #93c5fd;
+}
+
+.dark .btn-icon--delete,
+.dark .btn-delete,
+.dark .btn-state--off {
     background-color: #450a0a;
     color: #f87171;
 }
 
 .dark .btn-icon--delete:hover {
     background-color: #7f1d1d;
-}
-
-.dark .btn-edit {
-    background-color: #172554;
-    color: #60a5fa;
-}
-
-.dark .btn-edit:hover {
-    background-color: #1e40af;
-    color: #93c5fd;
-}
-
-.dark .btn-delete,
-.dark .btn-state--off {
-    background-color: #450a0a;
-    color: #f87171;
 }
 
 .dark .btn-delete:hover,
@@ -1422,18 +1188,6 @@ html.dark {
 
 .dark .btn-state--on:hover {
     background-color: #065f46;
-}
-
-.dark .btn-secondary,
-.dark .btn-cancelar-venta {
-    background-color: #1e293b;
-    color: #cbd5e1;
-}
-
-.dark .btn-secondary:hover,
-.dark .btn-cancelar-venta:hover {
-    background-color: #334155;
-    color: #e2e8f0;
 }
 
 .dark .btn-stock {
@@ -1451,14 +1205,10 @@ html.dark {
     color: #94a3b8;
 }
 
-/* ---------- Tarjeta voucher (POS) ---------- */
 .dark .voucher-header,
-.dark .voucher-form-section {
-    border-bottom-color: #1e293b;
-}
-
+.dark .voucher-form-section,
 .dark .voucher-footer {
-    border-top-color: #1e293b;
+    border-color: #1e293b;
 }
 
 .dark .voucher-item-row {
@@ -1470,25 +1220,24 @@ html.dark {
     color: #34d399;
 }
 
-.dark .search-input,
-.dark .search-input:focus {
-    background-color: #0f172a;
-    border-color: #334155;
-    color: #e2e8f0;
-}
-
-/* ---------- Dashboard: gauges, barras y SVG ---------- */
 .dark .gauge-track {
     stroke: #334155;
 }
 
-.dark .gauge-value {
+.dark .gauge-value,
+.dark .pie-total-value {
     fill: #e2e8f0;
 }
 
 .dark .gauge-max,
-.dark .gauge-label {
+.dark .gauge-label,
+.dark .chart-grid-line,
+.dark .pie-total-label {
     fill: #94a3b8;
+}
+
+.dark .chart-grid-line {
+    stroke: #1e293b;
 }
 
 .dark .kpi-value .kpi-unit {
@@ -1508,30 +1257,11 @@ html.dark {
     background-color: #64748b;
 }
 
-.dark .chart-grid-line {
-    stroke: #1e293b;
-}
-
-.dark .pie-total-label {
-    fill: #94a3b8;
-}
-
-.dark .pie-total-value {
-    fill: #e2e8f0;
-}
-
 .dark .pie-legend-value {
     color: #94a3b8;
 }
 
-/* ---------- Flujo de escaneo: destello de fila ---------- */
 .dark tr.row-flash,
 .dark .data-table tbody tr.row-flash {
     background-color: #052e2b !important;
-}
-
-/* ---------- Opción activa del selector entrada/salida ---------- */
-.dark .modo-option:has(input:checked) {
-    background-color: #334155;
-    color: #93c5fd;
 }

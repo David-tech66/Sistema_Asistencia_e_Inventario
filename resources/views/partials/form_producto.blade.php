@@ -16,8 +16,7 @@
             <!-- Código QR + Nombre -->
             <div class="form-group">
                 <label for="codigo_qr-{{ $modo }}" class="form-label">Código QR / Barras *</label>
-                <input type="text" name="codigo_qr" id="codigo_qr-{{ $modo }}" value="{{ old('codigo_qr', $producto?->codigo_qr) }}" required
-                       class="form-input form-input--mono" placeholder="Escanea o escribe el código">
+                <input type="text" name="codigo_qr" id="codigo_qr-{{ $modo }}" value="{{ old('codigo_qr', $producto?->codigo_qr) }}" required class="form-input form-input--mono" placeholder="Escanea o escribe el código">
                 @error('codigo_qr') <p class="form-error">{{ $message }}</p> @enderror
             </div>
             <div class="form-group">

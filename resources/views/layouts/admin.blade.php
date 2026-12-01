@@ -162,22 +162,20 @@
                 <button class="topbar-menu-btn" onclick="toggleSidebar()">
                     <svg {!! $svgAttrs !!}><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
                 </button>
-                <h1 class="topbar-title">@yield('title', 'Panel Administrativo')</h1>
+
+                <!-- Reloj en vivo a la izquierda en lugar del título repetido -->
+                <div class="topbar-clock" id="topbar-clock">
+                    <div class="topbar-clock" id="topbar-clock">
+                        <svg class="topbar-clock-icon" {!! $svgAttrs !!}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <div class="topbar-clock-info">
+                            <span class="topbar-clock-time" id="topbar-clock-time">--:--:-- --</span>
+                            <span class="topbar-clock-date" id="topbar-clock-date">&nbsp;</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="topbar-right">
-                <!-- Reloj en vivo: fecha y hora (hora:minuto:segundo) -->
-                <div class="topbar-clock" id="topbar-clock">
-                    <i class="fa-solid fa-clock topbar-clock-icon" aria-hidden="true"></i>
-                    <div class="topbar-clock-info">
-                        <span class="topbar-clock-time" id="topbar-clock-time">--:--:--</span>
-                        <span class="topbar-clock-date" id="topbar-clock-date">&nbsp;</span>
-                    </div>
-                </div>
-
-                <!-- Divisor vertical -->
-                <div class="topbar-divider"></div>
-
                 <!-- Cambio de tema (Luna / Sol), igual que en el login -->
                 <button type="button" data-theme-toggle class="topbar-theme-btn" aria-label="Cambiar tema">
                     <svg class="topbar-icon theme-icon-moon" {!! $svgAttrs !!}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>

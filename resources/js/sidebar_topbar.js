@@ -26,9 +26,9 @@ function toggleSidebar() {
 window.toggleSidebar = toggleSidebar;
 
 /**
- * Reabre un modal tras un fallo de validación y, si la página muestra una
- * lista de errores (.alert-list), la copia dentro del modal para que el
- * usuario la vea sin tener que cerrarlo (antes quedaba fuera de pantalla).
+- Reabre un modal tras un fallo de validación y, si la página muestra una
+- lista de errores (.alert-list), la copia dentro del modal para que el
+- usuario la vea sin tener que cerrarlo (antes quedaba fuera de pantalla).
  */
 window.reabrirModalConErrores = function (modalId) {
     window.abrirModal(modalId);
@@ -52,9 +52,9 @@ window.reabrirModalConErrores = function (modalId) {
 };
 
 /**
- * Protección anti doble-envío: al enviar un formulario nativo se deshabilita
- * su botón de envío para evitar POSTs duplicados por doble clic.
- * Si el envío se cancela (p. ej. un onsubmit que retorna false), no se toca.
+- Protección anti doble-envío: al enviar un formulario nativo se deshabilita
+- su botón de envío para evitar POSTs duplicados por doble clic.
+- Si el envío se cancela (p. ej. un onsubmit que retorna false), no se toca.
  */
 document.addEventListener('submit', function (event) {
     if (event.defaultPrevented) return;
@@ -67,8 +67,8 @@ document.addEventListener('submit', function (event) {
 });
 
 /**
- * Reloj en vivo del topbar: muestra la fecha y la hora con minutos y
- * segundos (ej. 22:41:07 / vie, 13 nov 2026). Se actualiza cada segundo.
+- Reloj en vivo del topbar: muestra la fecha y la hora en formato de 12 horas
+- con AM/PM (ej. 04:41:07 PM / mar, 01 dic 2026). Se actualiza cada segundo.
  */
 (function () {
     const fechaEl = document.getElementById('topbar-clock-date');
@@ -77,7 +77,7 @@ document.addEventListener('submit', function (event) {
     if (!fechaEl || !horaEl) return;
 
     const fmtHora = new Intl.DateTimeFormat('es-PE', {
-        hour12: false,
+        hour12: true,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -92,7 +92,14 @@ document.addEventListener('submit', function (event) {
 
     function tick() {
         const ahora = new Date();
-        horaEl.textContent = fmtHora.format(ahora);
+        const horaFormateada = fmtHora
+        .format(ahora)
+        .replace(/\ba\.?\s*m\.?\b/i, 'AM')
+        .replace(/\bp\.?\s*m\.?\b/i, 'PM')
+        .replace(/\./g, '')
+        .toUpperCase();
+
+        horaEl.textContent = horaFormateada;
         fechaEl.textContent = fmtFecha.format(ahora);
     }
 
