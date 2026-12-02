@@ -48,7 +48,7 @@ body {
     ESTILOS DEL SIDEBAR
    ========================================== */
 .sidebar {
-    width: 260px;
+    width: 200  px;
     background-color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -120,7 +120,7 @@ body {
     display: flex;
     align-items: center;
     padding: 10px 16px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: #0b2f5b;
     border-radius: 8px;
