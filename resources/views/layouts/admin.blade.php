@@ -5,6 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    @if (session('bienvenida'))
+        <meta name="bienvenida-toast" content="{{ session('bienvenida') }}">
+    @endif
+    
     <title>@yield('title', 'Panel Administrativo') - Grupo MDL E.I.R.L.</title>
 
     <!-- Tema (claro/oscuro): se aplica antes del primer pintado para evitar parpadeo -->
@@ -138,7 +143,7 @@
                     <span>Configuración</span>
                 </a>
             @endif
-            <form method="POST" action="{{ route('logout') }}" class="logout-form">
+            <form id="logout-form" method="POST" action="{{ route('logout') }}" class="logout-form">
                 @csrf
                 <button type="submit" class="sidebar-item logout-btn">
                     <svg class="sidebar-icon" {!! $svgAttrs !!}><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
@@ -165,12 +170,10 @@
 
                 <!-- Reloj en vivo a la izquierda en lugar del título repetido -->
                 <div class="topbar-clock" id="topbar-clock">
-                    <div class="topbar-clock" id="topbar-clock">
-                        <svg class="topbar-clock-icon" {!! $svgAttrs !!}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <div class="topbar-clock-info">
-                            <span class="topbar-clock-time" id="topbar-clock-time">--:--:-- --</span>
-                            <span class="topbar-clock-date" id="topbar-clock-date">&nbsp;</span>
-                        </div>
+                    <svg class="topbar-clock-icon" {!! $svgAttrs !!}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <div class="topbar-clock-info">
+                        <span class="topbar-clock-time" id="topbar-clock-time"></span>
+                        <span class="topbar-clock-date" id="topbar-clock-date">&nbsp;</span>
                     </div>
                 </div>
             </div>
@@ -247,6 +250,26 @@
                 localStorage.setItem('theme', dark ? 'dark' : 'light');
                 syncThemeIcons();
             });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var metaBienvenida = document.querySelector('meta[name="bienvenida-toast"]');
+            if (metaBienvenida && metaBienvenida.content && typeof window.bienvenidaSwal === 'function') {
+                window.bienvenidaSwal(metaBienvenida.content, { icon: 'success', timer: 1800 });
+            }
+
+            var logoutForm = document.getElementById('logout-form');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    if (typeof window.confirmarCerrarSesion === 'function') {
+                        window.confirmarCerrarSesion(logoutForm);
+                    } else {
+                        logoutForm.submit();
+                    }
+                });
+            }
         });
     </script>
 

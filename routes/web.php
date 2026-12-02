@@ -25,7 +25,11 @@ Route::post('/login', function (Request $request) {
     if (Auth::attempt($credentials, $request->boolean('remember'))) {
         $request->session()->regenerate();
 
-        return redirect()->intended('/dashboard');
+        $user = Auth::user();
+        $nombre = $user?->NOMBRE_USUARIO ?? $user?->nombre_usuario ?? $user?->name ?? 'Usuario';
+
+        return redirect()->intended('/dashboard')
+            ->with('bienvenida', "¡Bienvenido al sistema, {$nombre}!");
     }
 
     return back()->withErrors([

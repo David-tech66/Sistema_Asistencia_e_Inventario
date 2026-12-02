@@ -1,3 +1,114 @@
+import { Notyf } from 'notyf';
+import 'notyf/notyf.min.css';
+import Swal from 'sweetalert2';
+
+// Instancia global de Notyf (avisos flotantes ligeros)
+const notyf = new Notyf({
+    duration: 3500,
+    position: { x: 'right', y: 'bottom' },
+    dismissible: false,
+    types: [
+        {
+            type: 'info',
+            background: '#2563eb',
+            icon: false,
+        },
+        {
+            type: 'warning',
+            background: '#d97706',
+            icon: false,
+        },
+    ],
+});
+
+window.notificarToast = function (mensaje, tipo = 'success') {
+    if (!mensaje) return;
+    if (tipo === 'error') {
+        notyf.error(mensaje);
+    } else if (tipo === 'info' || tipo === 'warning') {
+        notyf.open({ type: tipo, message: mensaje });
+    } else {
+        notyf.success(mensaje);
+    }
+};
+
+// Helpers globales de SweetAlert2 adaptados al tema claro/oscuro
+window.swalTema = function () {
+    const esOscuro = document.documentElement.classList.contains('dark');
+    return {
+        background: esOscuro ? '#0b192c' : '#f8fafc',
+        color: esOscuro ? '#e0f2fe' : '#0b2f5b',
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: esOscuro ? '#334155' : '#64748b',
+    };
+};
+
+window.bienvenidaSwal = function (mensaje, { icon = 'success', timer = 1800 } = {}) {
+    if (!mensaje) return;
+
+    return Swal.fire({
+        ...window.swalTema(),
+        position: 'center',
+        icon,
+        title: mensaje,
+        showConfirmButton: false,
+        timer,
+    });
+};
+
+window.alertaSwal = function ({ icon = 'info', title = '', text = '', confirmButtonText = 'Aceptar' }) {
+    return Swal.fire({
+        ...window.swalTema(),
+        icon,
+        title,
+        text,
+        confirmButtonText,
+    });
+};
+
+window.confirmarSwal = function ({
+    title = '¿Estás seguro?',
+    text = 'Esta acción no se puede deshacer.',
+    icon = 'warning',
+    confirmButtonText = 'Sí, continuar',
+    cancelButtonText = 'Cancelar',
+    confirmButtonColor = '#dc2626',
+}) {
+    return Swal.fire({
+        ...window.swalTema(),
+        icon,
+        title,
+        text,
+        showCancelButton: true,
+        confirmButtonText,
+        cancelButtonText,
+        confirmButtonColor,
+        reverseButtons: true,
+    });
+};
+
+window.confirmarCerrarSesion = function (form) {
+    if (!form) return;
+
+    const btn = form.querySelector('button[type="submit"]');
+
+    window.confirmarSwal({
+        title: '¿Cerrar sesión?',
+        text: 'Se cerrará tu sesión actual en el panel administrativo.',
+        icon: 'question',
+        confirmButtonText: 'Sí, cerrar sesión',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#dc2626',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (btn) btn.disabled = true;
+            form.submit();
+        } else if (btn) {
+            btn.disabled = false;
+        }
+    });
+};
+
 // Abrir/cerrar submenús del sidebar (Inventario, General)
 window.toggleMenu = function (menuId) {
     const submenu = document.getElementById(menuId + "-submenu");

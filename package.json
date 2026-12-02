@@ -16,5 +16,9 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "notyf": "^3.10.0",
+        "sweetalert2": "^11.26.26"
     }
 }
