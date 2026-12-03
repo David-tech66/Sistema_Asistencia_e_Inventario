@@ -48,7 +48,7 @@ body {
     ESTILOS DEL SIDEBAR
    ========================================== */
 .sidebar {
-    width: 200  px;
+    width: 200px;
     background-color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -200,9 +200,13 @@ body {
     margin-top: 4px;
 }
 
-.submenu-item:hover,
-.submenu-item.active {
+.submenu-item:hover {
     color: #2563eb;
+}
+
+.submenu-item.active {
+    background-color: #c7d2df;
+    color: #0b2f5b;
 }
 
 /* --- Bloque Inferior Fijo --- */
@@ -588,9 +592,17 @@ body {
     color: #ffffff;
 }
 
-.dark .submenu-item:hover,
-.dark .submenu-item.active {
+.dark .submenu-item:hover {
     color: #60a5fa;
+}
+
+.dark .submenu-item.active {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.dark .submenu-item.active .submenu-icon {
+    color: #ffffff;
 }
 
 .dark .logout-btn:hover {
@@ -914,30 +926,6 @@ html.dark {
     --line-soft: #334155;
     --ok-surface: #052e2b;
     --ok-ink: #34d399;
-}
-
-.notyf {
-    inset: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 16px !important;
-    pointer-events: none;
-}
-
-.notyf .notyf__wrapper {
-    pointer-events: auto;
-    width: auto;
-    max-width: 92vw;
-}
-
-.notyf .notyf__toast {
-    width: auto;
-    min-width: 280px;
-    max-width: 480px;
-    min-height: 54px;
-    border-radius: 10px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
 }
 
 /* ==========================================
