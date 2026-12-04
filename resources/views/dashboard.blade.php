@@ -397,13 +397,13 @@
 
     <!-- Configuración serializada para JS sin mezclar Blade dentro de <script> -->
     <div id="dashboard-chart-config"
-         hidden
-         data-puntos='@json($puntosGrafico ?? [])'
-         data-a-tiempo="{{ (int) ($aTiempo ?? 0) }}"
-         data-tardanzas="{{ (int) ($tardanzas ?? 0) }}"
-         data-faltas="{{ (int) ($faltas ?? 0) }}"
-         data-total-puntualidad="{{ (int) ($totalPuntualidad ?? 0) }}"
-         data-detalle-asistencias='@json($detalleAsistenciasHoy ?? [])'></div>
+        hidden
+        data-puntos='@json($puntosGrafico ?? [])'
+        data-a-tiempo="{{ (int) ($aTiempo ?? 0) }}"
+        data-tardanzas="{{ (int) ($tardanzas ?? 0) }}"
+        data-faltas="{{ (int) ($faltas ?? 0) }}"
+        data-total-puntualidad="{{ (int) ($totalPuntualidad ?? 0) }}"
+        data-detalle-asistencias='@json($detalleAsistenciasHoy ?? [])'></div>
 @endsection
 
 @push('scripts')
@@ -580,6 +580,7 @@
             tab.classList.toggle('is-active', tab.dataset.filter === filtro);
         });
 
+        const alturaInicial = listaContenedor.getBoundingClientRect().height;
         const todas = construirListaAsistencias();
         const filtradas = filtro === 'todos' ? todas : todas.filter((r) => r.estado === filtro);
 
@@ -591,24 +592,46 @@
 
         if (!filtradas.length) {
             listaContenedor.innerHTML = `<div class="asistencia-persona-item"><div class="asistencia-persona-meta">No hay registros para este filtro.</div></div>`;
-            return;
+        } else {
+            listaContenedor.innerHTML = filtradas.map((reg, index) => {
+                const estado = reg.estado || 'a_tiempo';
+                const estadoTexto = etiquetasEstado[estado] || estado;
+                const horaTexto = reg.hora || '—';
+                const metodoTexto = reg.metodo || 'QR';
+                const delayMs = Math.min(index * 35, 240);
+
+                return `
+                    <div class="asistencia-persona-item" style="animation-delay: ${delayMs}ms;">
+                        <div>
+                            <div class="asistencia-persona-nombre">${reg.nombre}</div>
+                            <div class="asistencia-persona-meta">Hora: ${horaTexto} · Registro: ${metodoTexto}</div>
+                        </div>
+                        <span class="asistencia-estado-pill asistencia-estado-pill--${estado}">${estadoTexto}</span>
+                    </div>
+                `;
+            }).join('');
         }
 
-        listaContenedor.innerHTML = filtradas.map((reg) => {
-            const estado = reg.estado || 'a_tiempo';
-            const estadoTexto = etiquetasEstado[estado] || estado;
-            const horaTexto = reg.hora || '—';
-            const metodoTexto = reg.metodo || 'QR';
-            return `
-                <div class="asistencia-persona-item">
-                    <div>
-                        <div class="asistencia-persona-nombre">${reg.nombre}</div>
-                        <div class="asistencia-persona-meta">Hora: ${horaTexto} · Registro: ${metodoTexto}</div>
-                    </div>
-                    <span class="asistencia-estado-pill asistencia-estado-pill--${estado}">${estadoTexto}</span>
-                </div>
-            `;
-        }).join('');
+        // Transición suave de altura cuando cambia la cantidad de elementos
+        const maxAltura = Math.round(window.innerHeight * 0.62);
+        listaContenedor.style.height = 'auto';
+        const alturaDestino = Math.min(listaContenedor.scrollHeight, maxAltura);
+
+        if (alturaInicial > 0 && Math.abs(alturaDestino - alturaInicial) > 2) {
+            listaContenedor.style.height = `${Math.round(alturaInicial)}px`;
+            listaContenedor.getBoundingClientRect(); // forzar reflow
+            requestAnimationFrame(() => {
+                listaContenedor.style.height = `${alturaDestino}px`;
+            });
+
+            window.setTimeout(() => {
+                if (listaContenedor.style.height === `${alturaDestino}px`) {
+                    listaContenedor.style.height = 'auto';
+                }
+            }, 340);
+        } else {
+            listaContenedor.style.height = 'auto';
+        }
     }
 
     function abrirVentanaAsistencias(filtro = 'todos') {

@@ -77,16 +77,83 @@ class DashboardController extends Controller
         }
 
         // ------------------------------------------------------------
-        // PUNTUALIDAD (entrada después de 08:10 = tardanza)
+        // PUNTUALIDAD Y DETALLE DEL DÍA (entrada después de 08:10 = tardanza)
         // ------------------------------------------------------------
         $hoy = now()->toDateString();
-        $asistenciasHoy = Asistencia::where('fecha', $hoy)->get();
+        $asistenciasHoy = Asistencia::where('fecha', $hoy)
+            ->get()
+            ->keyBy('empleado_id');
 
-        $aTiempo = $asistenciasHoy->where('estado', 'presente')->count();
-        $tardanzas = $asistenciasHoy->where('estado', 'tardanza')->count();
-        $empleadosActivos = Empleado::where('estado', true)->count();
+        $empleadosActivosLista = Empleado::where('estado', true)
+            ->orderBy('id')
+            ->get();
+
+        $empleadosActivos = $empleadosActivosLista->count();
+        $detalleAsistenciasHoy = [];
+
+        $aTiempo = 0;
+        $tardanzas = 0;
+        $faltas = 0;
+
+        foreach ($empleadosActivosLista as $empleado) {
+            $nombreEmpleado = $empleado->nombre_completo
+                ?? $empleado->nombre
+                ?? trim(($empleado->nombres ?? '') . ' ' . ($empleado->apellidos ?? ''))
+                ?: ('Empleado #' . $empleado->id);
+
+            $registro = $asistenciasHoy->get($empleado->id);
+
+            if (!$registro) {
+                $faltas++;
+                $detalleAsistenciasHoy[] = [
+                    'nombre' => $nombreEmpleado,
+                    'estado' => 'faltas',
+                    'hora'   => 'Sin registro',
+                    'metodo' => 'Pendiente',
+                ];
+                continue;
+            }
+
+            $estadoBD = strtolower((string) ($registro->estado ?? ''));
+            $esTardanza = str_contains($estadoBD, 'tard');
+
+            if ($esTardanza) {
+                $tardanzas++;
+                $estadoModal = 'tardanzas';
+            } else {
+                $aTiempo++;
+                $estadoModal = 'a_tiempo';
+            }
+
+            $horaRaw = $registro->hora_entrada
+                ?? $registro->hora_ingreso
+                ?? $registro->hora
+                ?? $registro->created_at
+                ?? null;
+
+            $horaFormateada = 'Registrado';
+            if ($horaRaw) {
+                try {
+                    $horaFormateada = Carbon::parse($horaRaw)->format('h:i A');
+                } catch (\Throwable $e) {
+                    $horaFormateada = (string) $horaRaw;
+                }
+            }
+
+            $metodoRegistro = $registro->metodo
+                ?? $registro->origen
+                ?? $registro->tipo_registro
+                ?? 'QR';
+
+            $detalleAsistenciasHoy[] = [
+                'nombre' => $nombreEmpleado,
+                'estado' => $estadoModal,
+                'hora'   => $horaFormateada,
+                'metodo' => $metodoRegistro,
+            ];
+        }
+
         $presentes = $aTiempo + $tardanzas;
-        $faltas = max($empleadosActivos - $presentes, 0);
         $totalPuntualidad = $presentes + $faltas;
 
         // ------------------------------------------------------------
@@ -187,7 +254,8 @@ class DashboardController extends Controller
             'escalaBarras',
             'ticksBarras',
             'topProductosHoy',
-            'movimientos'
+            'movimientos',
+            'detalleAsistenciasHoy'
         ));
     }
 

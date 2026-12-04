@@ -238,40 +238,123 @@
 
     <!-- Alternancia de tema (Luna / Sol) + sincronía de iconos, igual que el login -->
     <script>
-        function syncThemeIcons() {
-            var dark = document.documentElement.classList.contains('dark');
-            document.querySelectorAll('.theme-icon-moon').forEach(function (i) { i.style.display = dark ? 'none' : 'block'; });
-            document.querySelectorAll('.theme-icon-sun').forEach(function (i) { i.style.display = dark ? 'block' : 'none'; });
-        }
-        syncThemeIcons();
-
-        document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var dark = document.documentElement.classList.toggle('dark');
-                localStorage.setItem('theme', dark ? 'dark' : 'light');
-                syncThemeIcons();
-            });
-        });
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var metaBienvenida = document.querySelector('meta[name="bienvenida-toast"]');
-            if (metaBienvenida && metaBienvenida.content && typeof window.bienvenidaSwal === 'function') {
-                window.bienvenidaSwal(metaBienvenida.content, { icon: 'success', timer: 1800 });
-            }
-
-            var logoutForm = document.getElementById('logout-form');
-            if (logoutForm) {
-                logoutForm.addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    if (typeof window.confirmarCerrarSesion === 'function') {
-                        window.confirmarCerrarSesion(logoutForm);
-                    } else {
-                        logoutForm.submit();
-                    }
+        (function () {
+            function syncThemeIcons() {
+                var isDark = document.documentElement.classList.contains('dark');
+                document.querySelectorAll('.theme-icon-moon').forEach(function (icon) {
+                    icon.style.display = isDark ? 'none' : 'block';
+                });
+                document.querySelectorAll('.theme-icon-sun').forEach(function (icon) {
+                    icon.style.display = isDark ? 'block' : 'none';
                 });
             }
-        });
+
+            function getMaxRadius(x, y) {
+                var w = window.innerWidth;
+                var h = window.innerHeight;
+                return Math.ceil(Math.max(
+                    Math.hypot(x, y),
+                    Math.hypot(w - x, y),
+                    Math.hypot(x, h - y),
+                    Math.hypot(w - x, h - y)
+                ));
+            }
+
+            function applyThemeState(isDark) {
+                document.documentElement.classList.toggle('dark', isDark);
+                if (document.body) {
+                    document.body.classList.toggle('dark', isDark);
+                }
+                try {
+                    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                } catch (_) {}
+                syncThemeIcons();
+            }
+
+            window.runTelegramThemeTransition = function (event, customToggle) {
+                var btn = event?.currentTarget || document.querySelector('[data-theme-toggle]');
+                var rect = btn ? btn.getBoundingClientRect() : null;
+
+                var x = event?.clientX && event.clientX > 0
+                    ? event.clientX
+                    : rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+                var y = event?.clientY && event.clientY > 0
+                    ? event.clientY
+                    : rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+                var radius = getMaxRadius(x, y);
+
+                var root = document.documentElement;
+                var goingToDark = !root.classList.contains('dark');
+                var animClass = goingToDark ? 'theme-anim-expand' : 'theme-anim-collapse';
+
+                root.style.setProperty('--theme-x', Math.round(x) + 'px');
+                root.style.setProperty('--theme-y', Math.round(y) + 'px');
+                root.style.setProperty('--theme-r', radius + 'px');
+
+                var action = typeof customToggle === 'function'
+                    ? function () {
+                        customToggle();
+                        syncThemeIcons();
+                    }
+                    : function () {
+                        applyThemeState(goingToDark);
+                    };
+
+                var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (!prefersReduced && typeof document.startViewTransition === 'function') {
+                    root.classList.remove('theme-anim-expand', 'theme-anim-collapse');
+                    root.classList.add(animClass);
+
+                    var transition = document.startViewTransition(function () {
+                        action();
+                    });
+
+                    transition.finished.finally(function () {
+                        root.classList.remove('theme-anim-expand', 'theme-anim-collapse');
+                    });
+                } else {
+                    root.classList.add('theme-fallback-transition');
+                    action();
+                    window.setTimeout(function () {
+                        root.classList.remove('theme-fallback-transition');
+                    }, 400);
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                if (document.body && document.documentElement.classList.contains('dark')) {
+                    document.body.classList.add('dark');
+                }
+                syncThemeIcons();
+
+                document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                    if (btn.dataset.telegramThemeBound) return;
+                    btn.dataset.telegramThemeBound = '1';
+                    btn.addEventListener('click', function (e) {
+                        window.runTelegramThemeTransition(e);
+                    });
+                });
+
+                var metaBienvenida = document.querySelector('meta[name="bienvenida-toast"]');
+                if (metaBienvenida && metaBienvenida.content && typeof window.bienvenidaSwal === 'function') {
+                    window.bienvenidaSwal(metaBienvenida.content, { icon: 'success', timer: 1800 });
+                }
+
+                var logoutForm = document.getElementById('logout-form');
+                if (logoutForm) {
+                    logoutForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        if (typeof window.confirmarCerrarSesion === 'function') {
+                            window.confirmarCerrarSesion(logoutForm);
+                        } else {
+                            logoutForm.submit();
+                        }
+                    });
+                }
+            });
+        })();
     </script>
 
     @stack('scripts')

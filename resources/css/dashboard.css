@@ -155,10 +155,12 @@ body {
 /* ============ PULSO ROJO SUAVE — STOCK CRÍTICO ============ */
 @keyframes kpiStockPulseLight {
     0%, 100% {
+        background-color: #ffffff;
         border-color: rgba(220, 38, 38, 0.35);
         box-shadow: 0 1px 4px rgba(220, 38, 38, 0.08), 0 0 0 0 rgba(220, 38, 38, 0);
     }
     50% {
+        background-color: #fff5f5;
         border-color: rgba(220, 38, 38, 0.85);
         box-shadow: 0 4px 14px rgba(220, 38, 38, 0.20), 0 0 0 5px rgba(220, 38, 38, 0.12);
     }
@@ -166,10 +168,12 @@ body {
 
 @keyframes kpiStockPulseDark {
     0%, 100% {
+        background-color: #0f172a;
         border-color: rgba(248, 113, 113, 0.30);
         box-shadow: 0 0 0 0 rgba(248, 113, 113, 0);
     }
     50% {
+        background-color: #1c1017;
         border-color: rgba(248, 113, 113, 0.80);
         box-shadow: 0 0 16px rgba(248, 113, 113, 0.22), 0 0 0 4px rgba(248, 113, 113, 0.10);
     }
@@ -211,7 +215,7 @@ body {
 
 .kpi-card--alert {
     animation: kpiStockPulseLight 2.4s ease-in-out infinite;
-    will-change: box-shadow, border-color;
+    will-change: background-color, box-shadow, border-color;
 }
 
 .dark .kpi-card--alert {
@@ -248,7 +252,12 @@ body {
         animation: none;
         transform: none;
         text-shadow: none;
+        background-color: #fff5f5;
         border-color: rgba(220, 38, 38, 0.65);
+    }
+
+    .dark .kpi-card--alert {
+        background-color: #1c1017;
     }
 }
 
@@ -1010,9 +1019,23 @@ body,
 .asistencia-popover-body {
     padding: 14px 20px 20px;
     overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: height;
+}
+
+@keyframes asistenciaRowEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .asistencia-persona-item {
@@ -1024,6 +1047,7 @@ body,
     border-radius: 10px;
     background-color: #f9fafb;
     border: 1px solid #f3f4f6;
+    animation: asistenciaRowEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
@@ -1173,5 +1197,11 @@ body,
     .asistencia-popover-backdrop,
     .asistencia-popover-window {
         transition: none;
+    }
+
+    .asistencia-popover-body,
+    .asistencia-persona-item {
+        animation: none !important;
+        transition: none !important;
     }
 }

@@ -1277,3 +1277,64 @@ html.dark {
 .dark .data-table tbody tr.row-flash {
     background-color: #052e2b !important;
 }
+
+/* ==========================================
+    EFECTO CAMBIO DE TEMA TIPO TELEGRAM
+   ========================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* Expansión al activar modo oscuro */
+html.theme-anim-expand::view-transition-new(root) {
+    z-index: 9999;
+    animation: telegramThemeExpand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html.theme-anim-expand::view-transition-old(root) {
+    z-index: 1;
+}
+
+/* Contracción al regresar a modo claro */
+html.theme-anim-collapse::view-transition-old(root) {
+    z-index: 9999;
+    animation: telegramThemeCollapse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html.theme-anim-collapse::view-transition-new(root) {
+    z-index: 1;
+}
+
+@keyframes telegramThemeExpand {
+    from {
+        clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+    to {
+        clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+}
+
+@keyframes telegramThemeCollapse {
+    from {
+        clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+    to {
+        clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+}
+
+.theme-fallback-transition,
+.theme-fallback-transition *,
+.theme-fallback-transition *::before,
+.theme-fallback-transition *::after {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+}
