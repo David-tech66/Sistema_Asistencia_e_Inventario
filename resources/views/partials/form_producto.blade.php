@@ -77,24 +77,26 @@
             <div class="form-group">
                 <label for="meses_garantia-{{ $modo }}" class="form-label">Garantía (meses)</label>
                 <input type="number" id="meses_garantia-{{ $modo }}" name="meses_garantia"
-                       value="{{ $reabrirConOld ? old('meses_garantia') : ($modo === 'editar' ? $producto?->meses_garantia : '') }}"
-                       required min="0" max="120" placeholder="Ej: 12" class="form-input">
+                    value="{{ $reabrirConOld ? old('meses_garantia') : ($modo === 'editar' ? $producto?->meses_garantia : '') }}"
+                    required min="0" max="120" placeholder="Ej: 12" class="form-input">
                 @error('meses_garantia') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
             <!-- Stock -->
-            <div class="form-group">
-                <label for="stock_actual-{{ $modo }}" class="form-label">Stock actual</label>
-                <input type="number" id="stock_actual-{{ $modo }}" name="stock_actual"
-                       value="{{ $reabrirConOld ? old('stock_actual') : ($modo === 'editar' ? $producto?->stock_actual : '') }}"
-                       required min="0" placeholder="0" class="form-input">
-                @error('stock_actual') <p class="form-error">{{ $message }}</p> @enderror
-            </div>
-            <div class="form-group">
+            @if ($modo === 'crear')
+                <div class="form-group">
+                    <label for="stock_actual-{{ $modo }}" class="form-label">Stock actual</label>
+                    <input type="number" id="stock_actual-{{ $modo }}" name="stock_actual"
+                        value="{{ $reabrirConOld ? old('stock_actual') : '' }}"
+                        required min="0" placeholder="0" class="form-input">
+                    @error('stock_actual') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+            @endif
+            <div class="form-group {{ $modo === 'editar' ? 'sm:col-span-2' : '' }}">
                 <label for="stock_minimo-{{ $modo }}" class="form-label">Stock mínimo</label>
                 <input type="number" id="stock_minimo-{{ $modo }}" name="stock_minimo"
-                       value="{{ $reabrirConOld ? old('stock_minimo') : ($modo === 'editar' ? $producto?->stock_minimo : '') }}"
-                       required min="0" placeholder="{{ $stockMinimoDefecto }}" class="form-input">
+                    value="{{ $reabrirConOld ? old('stock_minimo') : ($modo === 'editar' ? $producto?->stock_minimo : '') }}"
+                    required min="0" placeholder="{{ $stockMinimoDefecto }}" class="form-input">
                 @error('stock_minimo') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
@@ -102,15 +104,13 @@
             <div class="form-group">
                 <label for="precio_compra-{{ $modo }}" class="form-label">Precio de compra (S/)</label>
                 <input type="number" id="precio_compra-{{ $modo }}" name="precio_compra" step="0.01"
-                       value="{{ $reabrirConOld ? old('precio_compra') : ($modo === 'editar' ? $producto?->precio_compra : '') }}"
-                       required min="0" placeholder="0.00" class="form-input">
+                    value="{{ $reabrirConOld ? old('precio_compra') : ($modo === 'editar' ? $producto?->precio_compra : '') }}"
+                    required min="0" placeholder="0.00" class="form-input">
                 @error('precio_compra') <p class="form-error">{{ $message }}</p> @enderror
             </div>
             <div class="form-group">
                 <label for="precio_venta-{{ $modo }}" class="form-label">Precio de venta (S/)</label>
-                <input type="number" id="precio_venta-{{ $modo }}" name="precio_venta" step="0.01"
-                       value="{{ $reabrirConOld ? old('precio_venta') : ($modo === 'editar' ? $producto?->precio_venta : '') }}"
-                       required min="0" placeholder="0.00" class="form-input">
+                <input type="number" id="precio_venta-{{ $modo }}" name="precio_venta" step="0.01" value="{{ $reabrirConOld ? old('precio_venta') : ($modo === 'editar' ? $producto?->precio_venta : '') }}" required min="0" placeholder="0.00" class="form-input">
                 @error('precio_venta') <p class="form-error">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -145,8 +145,7 @@
         <!-- Especificaciones -->
         <div class="form-group">
             <label for="especificaciones-{{ $modo }}" class="form-label">Especificaciones</label>
-            <textarea name="especificaciones" id="especificaciones-{{ $modo }}" rows="3" maxlength="2000"
-                      class="form-input" placeholder="Ej: RAM 16GB, CPU Ryzen 5, SSD 512GB">{{ $reabrirConOld ? old('especificaciones') : ($modo === 'editar' ? $producto?->especificaciones : '') }}</textarea>
+            <textarea name="especificaciones" id="especificaciones-{{ $modo }}" rows="3" maxlength="2000" class="form-input" placeholder="Ej: RAM 16GB, CPU Ryzen 5, SSD 512GB">{{ $reabrirConOld ? old('especificaciones') : ($modo === 'editar' ? $producto?->especificaciones : '') }}</textarea>
             @error('especificaciones') <p class="form-error">{{ $message }}</p> @enderror
         </div>
     </div>

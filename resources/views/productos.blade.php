@@ -23,19 +23,7 @@
         </button>
     </div>
 
-    <!-- Alertas -->
-    @if (session('exito'))
-        <div class="alert alert-success">
-            <svg {!! $svgAttrs !!}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>{{ session('exito') }}</span>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">
-            <svg {!! $svgAttrs !!}><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
+    <!-- Errores de validación -->
     @if ($errors->any())
         <div class="alert alert-danger alert-list">
             <p>
@@ -65,18 +53,13 @@
         <div class="scanner-row">
             <div class="scanner-input-wrap">
                 <svg class="scanner-input-icon" {!! $svgAttrs !!}><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-                <input type="text" id="scanner-input" autofocus autocomplete="off"
-                       placeholder="Escanea o escribe el código aquí..." class="scanner-input">
+                <input type="text" id="scanner-input" autofocus autocomplete="off" placeholder="Escanea o escribe el código aquí..." class="scanner-input">
             </div>
             <button type="button" class="scanner-btn" onclick="abrirCamara()">
                 <svg {!! $svgAttrs !!}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                 <span>Usar cámara</span>
             </button>
         </div>
-        <p class="scanner-hint">
-            <svg {!! $svgAttrs !!}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>Si el código ya existe, registra una entrada de +1 al stock; si es nuevo, abre el modal para crearlo.</span>
-        </p>
     </div>
 
     <!-- TABLA STOCK -->
@@ -114,8 +97,8 @@
                                 <div class="cell-entity">
                                     @if ($producto->imagen)
                                         <img src="{{ asset('storage/' . $producto->imagen) }}"
-                                             alt="{{ $producto->nombre }}"
-                                             class="entity-thumb">
+                                            alt="{{ $producto->nombre }}"
+                                            class="entity-thumb">
                                     @else
                                         <div class="entity-icon">
                                             <svg {!! $svgAttrs !!}><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
@@ -350,7 +333,7 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Motivo *</label>
+                        <label for="ajuste-motivo" class="form-label">Motivo</label>
                         <input type="text" name="motivo" id="ajuste-motivo" class="form-input" maxlength="255" placeholder="Ej: Merma por daño en almacén" required>
                     </div>
                     <div id="ajuste-error" class="alert alert-danger hidden">
@@ -403,7 +386,6 @@
 @endsection
 
 @push('scripts')
-
     <script>
         (function () {
             let menuActivo = null;
@@ -537,7 +519,6 @@
                     });
                 }
 
-                // Evitar que el <label> active el <select> nativo
                 if (labelEl) {
                     labelEl.removeAttribute('for');
                     labelEl.style.cursor = 'pointer';
@@ -556,6 +537,9 @@
 
                 selectEl.addEventListener('change', refrescarOpciones);
 
+                const observer = new MutationObserver(refrescarOpciones);
+                observer.observe(selectEl, { attributes: true, childList: true, subtree: true });
+
                 const form = selectEl.closest('form');
                 if (form) {
                     form.addEventListener('reset', () => {
@@ -566,7 +550,7 @@
                 refrescarOpciones();
             }
 
-            document.querySelectorAll('#modal-producto-crear select, #modal-producto-editar select').forEach(mejorarSelect);
+            document.querySelectorAll('#modal-producto-crear select, #modal-producto-editar select, #modal-ajustar-stock select').forEach(mejorarSelect);
 
             document.addEventListener('click', cerrarMenuActivo);
             document.addEventListener('keydown', (ev) => {
@@ -575,8 +559,43 @@
             window.addEventListener('scroll', cerrarMenuActivo, true);
             window.addEventListener('resize', cerrarMenuActivo);
         })();
-        </script>
+    </script>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     @vite(['resources/js/productos.js'])
+
+    <script>
+        (function () {
+            if (typeof Swal === 'undefined') return;
+
+            const flashEl = document.getElementById('flash-mensajes');
+            if (!flashEl) return;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const mensajeExito = flashEl.dataset.exito || '';
+            const mensajeError = flashEl.dataset.error || '';
+
+            if (mensajeExito) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Listo!',
+                    text: mensajeExito,
+                    timer: 2400,
+                    showConfirmButton: false,
+                    background: isDark ? '#0f172a' : '#ffffff',
+                    color: isDark ? '#e2e8f0' : '#111827',
+                });
+            } else if (mensajeError) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: mensajeError,
+                    confirmButtonColor: '#2563eb',
+                    background: isDark ? '#0f172a' : '#ffffff',
+                    color: isDark ? '#e2e8f0' : '#111827',
+                });
+            }
+        })();
+    </script>
 @endpush

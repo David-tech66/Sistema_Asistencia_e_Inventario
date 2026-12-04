@@ -5,21 +5,21 @@
 
 @import './crud-components.css';
 
-/* ============ TARJETA ESCÁNER ============ */
+/* ============ ESCÁNER COMPACTO ============ */
 .scanner-card {
     background-color: #ffffff;
     border-radius: 16px;
     border: 1px solid #f3f4f6;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    padding: 24px;
-    margin-bottom: 24px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
 }
 
 .scanner-head {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .scanner-head .entity-icon {
@@ -63,15 +63,14 @@
 
 .scanner-input {
     width: 100%;
-    padding: 16px;
-    padding-left: 48px;
-    font-size: 16px;
+    padding: 12px 16px 12px 44px;
+    font-size: 15px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     color: #1f2937;
     background-color: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .scanner-input:focus {
@@ -85,7 +84,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 16px 20px;
+    padding: 12px 18px;
     font-size: 14px;
     font-weight: 600;
     color: #ffffff;
@@ -103,26 +102,6 @@
     background-color: #1d4ed8;
 }
 
-.scanner-hint {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: #9ca3af;
-    margin-top: 12px;
-}
-
-.scanner-hint svg {
-    width: 14px;
-    height: 14px;
-    color: #60a5fa;
-    flex-shrink: 0;
-}
-
-.scanner-hint i {
-    color: #60a5fa;
-}
-
 /* ============ TABLA DE STOCK ============ */
 .data-table tbody tr.row-flash td {
     background-color: #ecfdf5 !important;
@@ -137,6 +116,152 @@
     flex-shrink: 0;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background-color: #111827;
+}
+
+/* ============ SCROLL INTERNO EN TABLAS DE PRODUCTOS Y MOVIMIENTOS ============ */
+.table-card:not(.movimientos-card) .table-wrap {
+    max-height: 365px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+}
+
+.table-card .data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-shadow: 0 1px 0 #f3f4f6;
+}
+
+/* ============ BUSCADOR MÁS AMPLIO Y CON AIRE EN LA LUPA ============ */
+.table-card-header .search-box {
+    flex: 0 1 360px;
+    max-width: 360px;
+    width: 100%;
+}
+
+.table-card-header .search-box .search-icon {
+    left: 14px;
+    width: 16px;
+    height: 16px;
+}
+
+.table-card-header .search-box .search-input {
+    width: 100%;
+    padding: 9px 16px 9px 40px;
+    border-radius: 12px;
+}
+
+.table-card .table-wrap::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.table-card .table-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.table-card .table-wrap::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 9999px;
+}
+
+.table-card .table-wrap::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.7);
+}
+
+.table-total-icon {
+    width: 18px;
+    height: 18px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+/* ============ BADGE DE ESTADO ============ */
+.stock-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    padding: 4px 10px;
+    line-height: 1.2;
+}
+
+/* ============ MOVIMIENTOS DE STOCK ============ */
+.movimientos-card {
+    margin-top: 24px;
+}
+
+.movimientos-card .table-wrap {
+    max-height: 465px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+}
+
+.movimientos-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.movimientos-hint svg {
+    width: 15px;
+    height: 15px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.mov-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.mov-badge--entrada {
+    background-color: #ecfdf5;
+    color: #047857;
+}
+
+.mov-badge--entrada::before {
+    content: "+";
+}
+
+.mov-badge--salida {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.mov-badge--salida::before {
+    content: "−";
+}
+
+.btn-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.15s ease;
+    background-color: #f5f3ff;
+    color: #6d28d9;
+}
+
+.btn-stock:hover {
+    background-color: #ede9fe;
 }
 
 /* ============ MODAL CÁMARA ============ */
@@ -162,13 +287,6 @@
 .camera-status--error {
     color: #ef4444;
     word-break: break-word;
-}
-
-.table-total-icon {
-    width: 18px;
-    height: 18px;
-    color: #2563eb;
-    flex-shrink: 0;
 }
 
 /* ============ TOAST DE ESCANEO ============ */
@@ -202,101 +320,12 @@
     display: none;
 }
 
-/* ============ MOVIMIENTOS DE STOCK ============ */
-.movimientos-card {
-    margin-top: 24px;
-}
-
-.movimientos-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.movimientos-hint svg {
-    width: 15px;
-    height: 15px;
-    color: #2563eb;
-    flex-shrink: 0;
-}
-
-.movimientos-hint i {
-    color: #2563eb;
-    margin-right: 4px;
-}
-
-.mov-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-.mov-badge--entrada {
-    background-color: #ecfdf5;
-    color: #047857;
-}
-
-.mov-badge--entrada::before {
-    content: "+";
-}
-
-.mov-badge--salida {
-    background-color: #fef2f2;
-    color: #b91c1c;
-}
-
-.mov-badge--salida::before {
-    content: "−";
-}
-
-/* Botón de ajuste de stock en la tabla */
-.btn-stock {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background-color 0.15s ease;
-    background-color: #f5f3ff;
-    color: #6d28d9;
-}
-
-.btn-stock:hover {
-    background-color: #ede9fe;
-}
-
-/* ============ RESPONSIVE ============ */
-@media (max-width: 640px) {
-    .scanner-row {
-        flex-direction: column;
-    }
-
-    .scanner-btn {
-        justify-content: center;
-    }
-
-    .toast-escaneo {
-        left: 16px;
-        right: 16px;
-        max-width: none;
-    }
-}
-
-/* ============ TRANSICIÓN SMOOTH Y SCROLL INTERNO EN MODAL DE PRODUCTO ============ */
+/* ============ TRANSICIÓN SMOOTH Y SCROLL INTERNO EN MODALES ============ */
 #modal-producto-crear,
-#modal-producto-editar {
+#modal-producto-editar,
+#modal-ajustar-stock,
+#modal-camara,
+#modal-eliminar {
     display: flex !important;
     opacity: 0;
     visibility: hidden;
@@ -305,7 +334,10 @@
 }
 
 #modal-producto-crear.hidden,
-#modal-producto-editar.hidden {
+#modal-producto-editar.hidden,
+#modal-ajustar-stock.hidden,
+#modal-camara.hidden,
+#modal-eliminar.hidden {
     display: flex !important;
     opacity: 0;
     visibility: hidden;
@@ -313,20 +345,29 @@
 }
 
 #modal-producto-crear:not(.hidden),
-#modal-producto-editar:not(.hidden) {
+#modal-producto-editar:not(.hidden),
+#modal-ajustar-stock:not(.hidden),
+#modal-camara:not(.hidden),
+#modal-eliminar:not(.hidden) {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
 
 #modal-producto-crear .modal-backdrop,
-#modal-producto-editar .modal-backdrop {
+#modal-producto-editar .modal-backdrop,
+#modal-ajustar-stock .modal-backdrop,
+#modal-camara .modal-backdrop,
+#modal-eliminar .modal-backdrop {
     backdrop-filter: blur(3px);
     transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #modal-producto-crear .modal-dialog,
-#modal-producto-editar .modal-dialog {
+#modal-producto-editar .modal-dialog,
+#modal-ajustar-stock .modal-dialog,
+#modal-camara .modal-dialog,
+#modal-eliminar .modal-dialog {
     display: flex;
     flex-direction: column;
     max-height: 86vh;
@@ -338,13 +379,17 @@
 }
 
 #modal-producto-crear:not(.hidden) .modal-dialog,
-#modal-producto-editar:not(.hidden) .modal-dialog {
+#modal-producto-editar:not(.hidden) .modal-dialog,
+#modal-ajustar-stock:not(.hidden) .modal-dialog,
+#modal-camara:not(.hidden) .modal-dialog,
+#modal-eliminar:not(.hidden) .modal-dialog {
     transform: translateY(0) scale(1);
     opacity: 1;
 }
 
 #modal-producto-crear form,
-#modal-producto-editar form {
+#modal-producto-editar form,
+#modal-ajustar-stock form {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -353,12 +398,16 @@
 }
 
 #modal-producto-crear .modal-header,
-#modal-producto-editar .modal-header {
+#modal-producto-editar .modal-header,
+#modal-ajustar-stock .modal-header,
+#modal-camara .modal-header {
     flex-shrink: 0;
 }
 
 #modal-producto-crear .modal-body,
-#modal-producto-editar .modal-body {
+#modal-producto-editar .modal-body,
+#modal-ajustar-stock .modal-body,
+#modal-camara .modal-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -369,80 +418,53 @@
 }
 
 #modal-producto-crear .modal-footer,
-#modal-producto-editar .modal-footer {
+#modal-producto-editar .modal-footer,
+#modal-ajustar-stock .modal-footer {
     position: static;
     flex-shrink: 0;
 }
 
-/* Scrollbar suave dentro del modal */
 #modal-producto-crear .modal-body::-webkit-scrollbar,
-#modal-producto-editar .modal-body::-webkit-scrollbar {
+#modal-producto-editar .modal-body::-webkit-scrollbar,
+#modal-ajustar-stock .modal-body::-webkit-scrollbar,
+#modal-camara .modal-body::-webkit-scrollbar {
     width: 6px;
 }
 
 #modal-producto-crear .modal-body::-webkit-scrollbar-track,
-#modal-producto-editar .modal-body::-webkit-scrollbar-track {
+#modal-producto-editar .modal-body::-webkit-scrollbar-track,
+#modal-ajustar-stock .modal-body::-webkit-scrollbar-track,
+#modal-camara .modal-body::-webkit-scrollbar-track {
     background: transparent;
     margin: 6px 0;
 }
 
 #modal-producto-crear .modal-body::-webkit-scrollbar-thumb,
-#modal-producto-editar .modal-body::-webkit-scrollbar-thumb {
+#modal-producto-editar .modal-body::-webkit-scrollbar-thumb,
+#modal-ajustar-stock .modal-body::-webkit-scrollbar-thumb,
+#modal-camara .modal-body::-webkit-scrollbar-thumb {
     background: rgba(148, 163, 184, 0.45);
     border-radius: 9999px;
 }
 
 #modal-producto-crear .modal-body::-webkit-scrollbar-thumb:hover,
-#modal-producto-editar .modal-body::-webkit-scrollbar-thumb:hover {
+#modal-producto-editar .modal-body::-webkit-scrollbar-thumb:hover,
+#modal-ajustar-stock .modal-body::-webkit-scrollbar-thumb:hover,
+#modal-camara .modal-body::-webkit-scrollbar-thumb:hover {
     background: rgba(100, 116, 139, 0.7);
 }
 
-/* Bordes redondeados y transición suave en inputs y desplegables */
 #modal-producto-crear .form-input,
 #modal-producto-editar .form-input,
-#modal-producto-crear select,
-#modal-producto-editar select {
+#modal-ajustar-stock .form-input {
     border-radius: 12px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-#modal-producto-crear select,
-#modal-producto-editar select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 40px;
-    cursor: pointer;
-}
-
-.dark #modal-producto-crear select,
-.dark #modal-producto-editar select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
 #modal-producto-crear .form-input:focus,
 #modal-producto-editar .form-input:focus,
-#modal-producto-crear select:focus,
-#modal-producto-editar select:focus {
+#modal-ajustar-stock .form-input:focus {
     transform: translateY(-1px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #modal-producto-crear,
-    #modal-producto-editar,
-    #modal-producto-crear .modal-backdrop,
-    #modal-producto-editar .modal-backdrop,
-    #modal-producto-crear .modal-dialog,
-    #modal-producto-editar .modal-dialog,
-    #modal-producto-crear .form-input,
-    #modal-producto-editar .form-input,
-    #modal-producto-crear select,
-    #modal-producto-editar select {
-        transition: none !important;
-        transform: none !important;
-    }
 }
 
 /* ============ DESPLEGABLE ANIMADO CON BORDES REDONDEADOS ============ */
@@ -555,7 +577,11 @@
     font-weight: 600;
 }
 
-/* Modo oscuro */
+/* ============ MODO OSCURO ============ */
+.dark .table-card .data-table thead th {
+    box-shadow: 0 1px 0 #1e293b;
+}
+
 .dark .custom-select-trigger {
     background-color: #1e293b;
     border-color: #334155;
@@ -600,7 +626,47 @@
     color: #ffffff;
 }
 
+/* ============ RESPONSIVE ============ */
+@media (max-width: 640px) {
+    .scanner-row {
+        flex-direction: column;
+    }
+
+    .scanner-btn {
+        justify-content: center;
+    }
+
+    .toast-escaneo {
+        left: 16px;
+        right: 16px;
+        max-width: none;
+    }
+
+    .table-card-header .search-box {
+        flex: 1 1 auto;
+        max-width: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    #modal-producto-crear,
+    #modal-producto-editar,
+    #modal-ajustar-stock,
+    #modal-camara,
+    #modal-eliminar,
+    #modal-producto-crear .modal-backdrop,
+    #modal-producto-editar .modal-backdrop,
+    #modal-ajustar-stock .modal-backdrop,
+    #modal-camara .modal-backdrop,
+    #modal-eliminar .modal-backdrop,
+    #modal-producto-crear .modal-dialog,
+    #modal-producto-editar .modal-dialog,
+    #modal-ajustar-stock .modal-dialog,
+    #modal-camara .modal-dialog,
+    #modal-eliminar .modal-dialog,
+    #modal-producto-crear .form-input,
+    #modal-producto-editar .form-input,
+    #modal-ajustar-stock .form-input,
     .custom-select-trigger,
     .custom-select-chevron,
     .custom-select-menu,
