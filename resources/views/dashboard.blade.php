@@ -411,16 +411,45 @@
 (function () {
     const configEl = document.getElementById('dashboard-chart-config');
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function parseJsonAttr(attrName, fallback) {
         if (!configEl) return fallback;
         const raw = configEl.getAttribute(attrName);
         if (!raw) return fallback;
         try {
             return JSON.parse(raw);
-        } catch (err) {
+        } catch (_) {
             return fallback;
         }
     }
+
+    function posicionarTooltip(tooltipEl, clientX, clientY, html) {
+        if (!tooltipEl) return;
+        tooltipEl.innerHTML = html;
+        tooltipEl.style.left = `${clientX}px`;
+        tooltipEl.style.top = `${clientY}px`;
+        tooltipEl.classList.add('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function ocultarTooltip(tooltipEl) {
+        if (!tooltipEl) return;
+        tooltipEl.classList.remove('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'true');
+    }
+
+    // Animación escalonada en listas y filas inferiores
+    document.querySelectorAll('.alerts-table tbody tr, .qr-list .qr-item, .bar-chart-container .bar-item').forEach((el, idx) => {
+        el.style.animationDelay = `${Math.min(idx * 55, 330)}ms`;
+    });
 
     // Aplicar anchos de barras sin usar inline style con Blade en CSS
     document.querySelectorAll('.bar-fill[data-width]').forEach((bar) => {
@@ -489,21 +518,6 @@
         return d;
     }
 
-    function posicionarTooltip(tooltipEl, clientX, clientY, html) {
-        if (!tooltipEl) return;
-        tooltipEl.innerHTML = html;
-        tooltipEl.style.left = `${clientX}px`;
-        tooltipEl.style.top = `${clientY}px`;
-        tooltipEl.classList.add('is-visible');
-        tooltipEl.setAttribute('aria-hidden', 'false');
-    }
-
-    function ocultarTooltip(tooltipEl) {
-        if (!tooltipEl) return;
-        tooltipEl.classList.remove('is-visible');
-        tooltipEl.setAttribute('aria-hidden', 'true');
-    }
-
     if (Array.isArray(puntos) && puntos.length > 0 && linePath && areaPath && pointsGroup) {
         const curva = construirCurvaSuave(puntos);
         linePath.setAttribute('d', curva);
@@ -542,14 +556,14 @@
                     ? `<span class="chart-hover-tooltip__badge">Punto más alto de la semana</span>`
                     : '';
                 const valorLinea = montoTexto
-                    ? `<div class="chart-hover-tooltip__meta">Acumulado: <strong>${montoTexto}</strong></div>`
+                    ? `<div class="chart-hover-tooltip__meta">Acumulado: <strong>${escapeHtml(montoTexto)}</strong></div>`
                     : `<div class="chart-hover-tooltip__meta">${esPico ? 'Mayor ingreso registrado en la semana' : 'Registro del día'}</div>`;
 
                 posicionarTooltip(
                     lineTooltip,
                     ev.clientX,
                     ev.clientY,
-                    `<div class="chart-hover-tooltip__title">${diaLabel}</div>${valorLinea}${badgePico}`
+                    `<div class="chart-hover-tooltip__title">${escapeHtml(diaLabel)}</div>${valorLinea}${badgePico}`
                 );
             };
 
@@ -563,6 +577,32 @@
             pointsGroup.appendChild(circle);
         });
     }
+
+    // Tooltip interactivo para Categorías de Mayor Rotación
+    document.querySelectorAll('.bar-chart-container .bar-item').forEach((item) => {
+        const fill = item.querySelector('.bar-fill[data-width]');
+        const labelEl = item.querySelector('.bar-label');
+        if (!fill || !labelEl || !lineTooltip) return;
+
+        const pct = Number(fill.getAttribute('data-width') || 0);
+        const nombreCat = labelEl.textContent.trim();
+
+        const mostrarBarInfo = (ev) => {
+            posicionarTooltip(
+                lineTooltip,
+                ev.clientX,
+                ev.clientY,
+                `
+                    <div class="chart-hover-tooltip__title">${escapeHtml(nombreCat)}</div>
+                    <div class="chart-hover-tooltip__meta">Participación en escala: <strong>${pct.toFixed(1)}%</strong></div>
+                `
+            );
+        };
+
+        item.addEventListener('mouseenter', mostrarBarInfo);
+        item.addEventListener('mousemove', mostrarBarInfo);
+        item.addEventListener('mouseleave', () => ocultarTooltip(lineTooltip));
+    });
 
     const pieTooltip = document.getElementById('puntualidad-tooltip');
     const pieSegments = document.querySelectorAll('.pie-segment');
@@ -594,7 +634,7 @@
             listaContenedor.innerHTML = `<div class="asistencia-persona-item"><div class="asistencia-persona-meta">No hay registros para este filtro.</div></div>`;
         } else {
             listaContenedor.innerHTML = filtradas.map((reg, index) => {
-                const estado = reg.estado || 'a_tiempo';
+                const estado = ['a_tiempo', 'tardanzas', 'faltas'].includes(reg.estado) ? reg.estado : 'a_tiempo';
                 const estadoTexto = etiquetasEstado[estado] || estado;
                 const horaTexto = reg.hora || '—';
                 const metodoTexto = reg.metodo || 'QR';
@@ -603,10 +643,10 @@
                 return `
                     <div class="asistencia-persona-item" style="animation-delay: ${delayMs}ms;">
                         <div>
-                            <div class="asistencia-persona-nombre">${reg.nombre}</div>
-                            <div class="asistencia-persona-meta">Hora: ${horaTexto} · Registro: ${metodoTexto}</div>
+                            <div class="asistencia-persona-nombre">${escapeHtml(reg.nombre)}</div>
+                            <div class="asistencia-persona-meta">Hora: ${escapeHtml(horaTexto)} · Registro: ${escapeHtml(metodoTexto)}</div>
                         </div>
-                        <span class="asistencia-estado-pill asistencia-estado-pill--${estado}">${estadoTexto}</span>
+                        <span class="asistencia-estado-pill asistencia-estado-pill--${estado}">${escapeHtml(estadoTexto)}</span>
                     </div>
                 `;
             }).join('');
@@ -619,7 +659,7 @@
 
         if (alturaInicial > 0 && Math.abs(alturaDestino - alturaInicial) > 2) {
             listaContenedor.style.height = `${Math.round(alturaInicial)}px`;
-            listaContenedor.getBoundingClientRect(); // forzar reflow
+            listaContenedor.getBoundingClientRect();
             requestAnimationFrame(() => {
                 listaContenedor.style.height = `${alturaDestino}px`;
             });
@@ -644,8 +684,14 @@
 
     function cerrarVentanaAsistencias() {
         if (!backdrop) return;
+        if (backdrop.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
         backdrop.classList.remove('is-open');
         backdrop.setAttribute('aria-hidden', 'true');
+        if (btnAbrirDetalle && typeof btnAbrirDetalle.focus === 'function') {
+            btnAbrirDetalle.focus({ preventScroll: true });
+        }
     }
 
     pieSegments.forEach((seg) => {
@@ -662,8 +708,8 @@
                 ev.clientX,
                 ev.clientY,
                 `
-                    <div class="chart-hover-tooltip__title">${label}: ${count} (${pct}%)</div>
-                    <div class="chart-hover-tooltip__meta">${infoExtra}</div>
+                    <div class="chart-hover-tooltip__title">${escapeHtml(label)}: ${count} (${pct}%)</div>
+                    <div class="chart-hover-tooltip__meta">${escapeHtml(infoExtra)}</div>
                     <div class="chart-hover-tooltip__badge">Clic para ver detalle</div>
                 `
             );
